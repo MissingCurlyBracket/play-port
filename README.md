@@ -72,6 +72,8 @@ npx serverless offline
 | Dev server       | `npm run dev`                         |
 | Build            | `npm run build`                       |
 | Lint             | `npm run lint`                        |
+| Format           | `npm run format`                      |
+| Check formatting | `npm run format:check`                |
 | Type check       | `npm run typecheck`                   |
 | Run tests        | `npm run test`                        |
 | Tests with UI    | `npm run test:ui`                     |
@@ -100,8 +102,10 @@ Every push to `master` deploys both parts through GitHub Actions
 
 ## Code style
 
-Prettier (single quotes, semicolons, trailing commas, 2-space indent, 80-char width)
-and ESLint flat config with TypeScript, React, React Hooks, and React Refresh plugins.
+[oxfmt](https://oxc.rs/docs/guide/usage/formatter) formats the code (single quotes,
+semicolons, trailing commas, 2-space indent, 80-char width) and
+[oxlint](https://oxc.rs/docs/guide/usage/linter) lints it with the TypeScript and React
+plugins. Config lives in `.oxfmtrc.json` and `.oxlintrc.json`.
 Tests run on Vitest with Chai assertions in Vitest's default Node environment.
 
 ## Documentation

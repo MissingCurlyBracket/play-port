@@ -13,6 +13,8 @@ Play-port is a streaming service locator that helps users find where to watch mo
 | Dev server | `npm run dev` |
 | Build | `npm run build` (runs `tsc -b && vite build`) |
 | Lint | `npm run lint` |
+| Format | `npm run format` |
+| Check formatting | `npm run format:check` |
 | Type check | `npm run typecheck` |
 | Run tests | `npm run test` |
 | Run tests with UI | `npm run test:ui` |
@@ -48,8 +50,8 @@ Play-port is a streaming service locator that helps users find where to watch mo
 
 ## Code Style
 
-- Prettier: single quotes, semicolons, trailing commas, 2-space indent, 80 char width
-- ESLint flat config with TypeScript, React, React Hooks, and React Refresh plugins
+- oxfmt (`.oxfmtrc.json`): single quotes, semicolons, trailing commas, 2-space indent, 80 char width
+- oxlint (`.oxlintrc.json`) with the TypeScript and React plugins
 - Test framework: Vitest with Chai assertions in the default Node environment
 
 ## Project Documentation

@@ -61,6 +61,8 @@ temporarily disable the MSW startup in `src/main.tsx`.
 | Dev server (SPA) | `npm run dev` |
 | Build (typecheck + bundle) | `npm run build` (`tsc -b && vite build`) |
 | Lint | `npm run lint` |
+| Format | `npm run format` |
+| Check formatting | `npm run format:check` |
 | Type check | `npm run typecheck` (`tsc -b`) |
 | Run tests | `npm run test` |
 | Tests (UI) | `npm run test:ui` |
@@ -80,9 +82,9 @@ presentational pages (`MainPage`/`TitlePage` via props), and backend handlers
 
 ## Code style
 
-- **Prettier:** single quotes, semicolons, trailing commas, 2-space indent, 80-char width.
-- **ESLint:** flat config (`eslint.config.js`) with TypeScript, React, React Hooks,
-  and React Refresh plugins. Run `npm run lint`.
+- **oxfmt** (`.oxfmtrc.json`): single quotes, semicolons, trailing commas, 2-space indent,
+  80-char width. Run `npm run format`. Markdown and generated files are skipped.
+- **oxlint** (`.oxlintrc.json`) with the TypeScript and React plugins. Run `npm run lint`.
 - Match the surrounding atomic-design + container/presentational conventions.
 
 ## Working conventions & gotchas

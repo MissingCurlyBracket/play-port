@@ -1,7 +1,7 @@
 import type { APIGatewayProxyEvent } from 'aws-lambda';
 
 // Declare process for TS if types are missing in this context
-// eslint-disable-next-line no-var
+// oxlint-disable-next-line no-var
 declare var process: {
   env: {
     TMDB_READ_ACCESS_TOKEN: string;
