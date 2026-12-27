@@ -61,7 +61,7 @@ temporarily disable the MSW startup in `src/main.tsx`.
 | Dev server (SPA) | `npm run dev` |
 | Build (typecheck + bundle) | `npm run build` (`tsc -b && vite build`) |
 | Lint | `npm run lint` |
-| Type check | `npm run typecheck` (`tsc --noEmit`) |
+| Type check | `npm run typecheck` (`tsc -b`) |
 | Run tests | `npm run test` |
 | Tests (UI) | `npm run test:ui` |
 | Single test file | `npx vitest run path/to/file.test.ts` |
