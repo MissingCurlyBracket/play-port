@@ -40,7 +40,7 @@ dependency-injected services.**
 - **Routes = containers:** each file route (`src/routes/`) pulls services from
   `Route.useRouteContext()`, prefetches data in a `loader`, runs `useQuery` /
   `useMutation`, and hands plain data + callbacks to a page.
-- **Pages = presentational:** `MainPage` / `TitlePage` / `TonightPage` take data and functions as
+- **Pages = presentational:** `MainPage` / `TitlePage` / `TonightPage` / `MyListPage` take data and functions as
   props and own only view-local UI state (search term, modal state, overview
   expand/clamp). They never import API clients directly, which keeps them easy to
   render in isolation and test.
@@ -56,6 +56,7 @@ GitHub Pages can't do SPA path rewrites. `autoCodeSplitting` is on. Routes:
 |---|---|---|
 | `/` | `routes/index.tsx` | Home: prefetch regions + trending; search mutation; render `MainPage` |
 | `/tonight` | `routes/tonight.tsx` | Picker: filters live in the URL search params; pages of shuffled titles shown three at a time; render `TonightPage` |
+| `/mylist` | `routes/mylist.tsx` | Saved titles with availability per title; render `MyListPage` |
 | `/title/$type/$id` | `routes/title/$type/$id.tsx` | Prefetch title details + providers (region/providers from cookies); render `TitlePage` |
 | `/dev/bones` | `routes/dev/bones.tsx` | Dev-only surface for capturing boneyard skeleton shapes |
 | (root) | `routes/__root.tsx` | Layout: floating back button on non-home routes, `<Outlet/>`, router devtools |
@@ -76,6 +77,11 @@ GitHub Pages can't do SPA path rewrites. `autoCodeSplitting` is on. Routes:
   cookies (`max-age=31536000`). Read via `src/utils/cookies.ts`; written in
   `MainPage.handleSaveSettings`. Preferences are forwarded to the backend as
   `region` / `providers` query params for provider and discover lookups.
+
+- **My List:** saved titles live in `localStorage` under `my-list`, per device.
+  `src/utils/myList.ts` owns reads and writes; components subscribe through
+  `useMyList`. Availability is looked up live with `src/api/providersQuery.ts`,
+  shared with the title page.
 
 ## API Design (client side)
 
@@ -118,7 +124,7 @@ is injected at build time. See [deployment-guide.md](./deployment-guide.md).
 
 Vitest (default Node environment, `globals: true`) with Chai assertions and Vitest's
 `vi` for stubs. Rendering components in tests needs a DOM environment configured first.
-Covered so far: `DiscoverApi` and the picker helpers in `src/helpers/`. The DI + interface
+Covered so far: `DiscoverApi` and the helpers in `src/helpers/` and My List storage. The DI + interface
 design makes API clients and presentational pages the natural test targets.
 
 ## Notable Constraints & Gotchas

@@ -29,14 +29,18 @@ place to standardize styling/props.
 | `BaseTooltip` | MUI `Tooltip` — e.g. "set your preferences" hint |
 | `BaseTypography` | MUI `Typography` |
 | `LinkButton` | MUI `Button` that navigates with a router link |
+| `CardLink` | MUI `CardActionArea` that navigates with a router link |
+| `PosterImage` | Decorative 2:3 poster with a placeholder when there is none |
 | `PlainList` | Unstyled `ul` laid out as a grid |
 | `LoadingSpinner` | Spinner atom |
 | `SkeletonCard` | boneyard-js skeleton wrapper (renders bone shapes while `loading`) |
 
-## Molecules — `src/components/molecules/` (8)
+## Molecules — `src/components/molecules/` (10)
 
 | Component | Purpose |
 |---|---|
+| `SaveTitleButton` | Saves a title to or removes it from My List; icon-only variant for cards |
+| `MyListItem` | Saved title card: link to the title, availability, remove button |
 | `FilterSelect` | Native select with an "any" option, used by the picker filters |
 | `BackdropHero` | Full-bleed backdrop image with gradient/blur; used by both the home layout and the title page hero |
 | `SearchBar` | Search input (wraps `BaseTextField`); debouncing happens in `MainPage`; controlled `value`/`onChange`, loading state |
@@ -60,7 +64,7 @@ place to standardize styling/props.
 | `MainPageTemplate` | Home-page layout: fixed full-screen `BackdropHero`, header slot (preferences button), hero copy, suggestion buttons, search bar, results/error region, and the preferences dialog. Pure layout — all content passed as props. |
 | `ListPageTemplate` | Heading and content column for list pages |
 
-## Pages — `src/pages/` (3)
+## Pages — `src/pages/` (4)
 
 Presentational; own only view-local state, receive data/handlers as props.
 
@@ -69,6 +73,7 @@ Presentational; own only view-local state, receive data/handlers as props.
 | `MainPage` | `routes/index.tsx` | Search (debounced), preferences dialog + cookie persistence, results/skeleton/empty states |
 | `TitlePage` | `routes/title/$type/$id.tsx` | Backdrop hero, expandable overview (clamp via `ResizeObserver`), IMDb/genre/director/cast panel, provider tile grid + skeletons + empty state |
 | `TonightPage` | `routes/tonight.tsx` | Picker filters, three suggested titles, "Show me 3 more", empty and error states |
+| `MyListPage` | `routes/mylist.tsx` | Saved titles with availability, removal announcement, empty state |
 
 ## Supporting modules
 
@@ -80,6 +85,8 @@ Presentational; own only view-local state, receive data/handlers as props.
 | `src/helpers/tonightFilters.ts` | Picker options and URL search parsing |
 | `src/helpers/titleBatches.ts`, `shuffle.ts` | Show shuffled titles three at a time without repeats |
 | `src/utils/cookies.ts` | Read `region` / `providers` cookies |
+| `src/utils/myList.ts`, `useMyList.ts` | My List storage in `localStorage` and its React subscription |
+| `src/helpers/getAvailability.ts` | Available / waiting / unknown for a saved title |
 | `src/bones/registry.ts` + `*.bones.json` | boneyard-js skeleton shape registration for `TitleItem` and `SourceItem` |
 | `src/mocks/*` | MSW worker + fixtures (dev only) |
 

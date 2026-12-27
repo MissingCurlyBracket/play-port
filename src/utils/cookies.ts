@@ -9,3 +9,6 @@ export const getProvidersFromCookie = (): string | undefined => {
   const match = document.cookie.match(new RegExp('(^| )providers=([^;]+)'));
   return match ? match[2] : undefined;
 };
+
+export const hasPreferencesInCookies = (): boolean =>
+  Boolean(getRegionFromCookie() && getProvidersFromCookie());

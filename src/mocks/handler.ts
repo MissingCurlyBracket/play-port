@@ -130,27 +130,29 @@ export const handlers = [
     return HttpResponse.json(mockPage);
   }),
 
-  http.get('*/movie/:id/providers', async ({ request }) => {
+  http.get('*/movie/:id/providers', async ({ request, params }) => {
     console.log('MSW intercepted: ', request.url);
     const url = new URL(request.url);
     const region = url.searchParams.get('region');
 
     await delay(SKELETON_DEMO_DELAY_MS);
     if (region) {
-      return HttpResponse.json([mockProviders[0]]);
+      const isOdd = Number(params.id) % 2 === 1;
+      return HttpResponse.json(isOdd ? [] : [mockProviders[0]]);
     }
 
     return HttpResponse.json(mockProviders);
   }),
 
-  http.get('*/tv/:id/providers', async ({ request }) => {
+  http.get('*/tv/:id/providers', async ({ request, params }) => {
     console.log('MSW intercepted: ', request.url);
     const url = new URL(request.url);
     const region = url.searchParams.get('region');
 
     await delay(SKELETON_DEMO_DELAY_MS);
     if (region) {
-      return HttpResponse.json([mockProviders[0]]);
+      const isOdd = Number(params.id) % 2 === 1;
+      return HttpResponse.json(isOdd ? [] : [mockProviders[0]]);
     }
 
     return HttpResponse.json(mockProviders);

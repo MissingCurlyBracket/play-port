@@ -1,10 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import TitlePage from '../../../pages/TitlePage.tsx';
 import { useQuery } from '@tanstack/react-query';
-import {
-  getProvidersFromCookie,
-  getRegionFromCookie,
-} from '../../../utils/cookies.ts';
+import providersQuery from '../../../api/providersQuery.ts';
 
 export const Route = createFileRoute('/title/$type/$id')({
   component: TitleComponent,
@@ -12,8 +9,6 @@ export const Route = createFileRoute('/title/$type/$id')({
     context: { queryClient, titleApi },
     params: { id, type },
   }) => {
-    const region = getRegionFromCookie();
-    const providers = getProvidersFromCookie();
     await queryClient.prefetchQuery({
       queryKey: ['title', type, id],
       queryFn: async () =>
@@ -22,24 +17,18 @@ export const Route = createFileRoute('/title/$type/$id')({
           type: type as 'movie' | 'tv',
         }),
     });
-    queryClient.prefetchQuery({
-      queryKey: ['providers', type, id, region, providers],
-      queryFn: async () =>
-        await titleApi.getProviders({
-          id: Number(id),
-          type: type as 'movie' | 'tv',
-          region,
-          providers,
-        }),
-    });
+    queryClient.prefetchQuery(
+      providersQuery(titleApi, {
+        type: type as 'movie' | 'tv',
+        id: Number(id),
+      }),
+    );
   },
 });
 
 function TitleComponent() {
   const { id, type } = Route.useParams();
   const { titleApi } = Route.useRouteContext();
-  const region = getRegionFromCookie();
-  const providers = getProvidersFromCookie();
 
   const { data: titleDetails } = useQuery({
     queryKey: ['title', type, id],
@@ -50,16 +39,9 @@ function TitleComponent() {
       }),
   });
 
-  const { data: providersList, isLoading: providersLoading } = useQuery({
-    queryKey: ['providers', type, id, region, providers],
-    queryFn: async () =>
-      await titleApi.getProviders({
-        id: Number(id),
-        type: type as 'movie' | 'tv',
-        region,
-        providers,
-      }),
-  });
+  const { data: providersList, isLoading: providersLoading } = useQuery(
+    providersQuery(titleApi, { type: type as 'movie' | 'tv', id: Number(id) }),
+  );
 
   return (
     <TitlePage

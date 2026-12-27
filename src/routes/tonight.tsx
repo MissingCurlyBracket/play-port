@@ -15,6 +15,7 @@ import TonightPage from '../pages/TonightPage.tsx';
 import {
   getProvidersFromCookie,
   getRegionFromCookie,
+  hasPreferencesInCookies,
 } from '../utils/cookies.ts';
 
 export const Route = createFileRoute('/tonight')({
@@ -72,7 +73,7 @@ function TonightRoute() {
     <TonightPage
       filters={filters}
       onFiltersChange={(search) => navigate({ search, replace: true })}
-      hasPreferences={Boolean(region && providers)}
+      hasPreferences={hasPreferencesInCookies()}
       titles={batchAt(titles, batch)}
       isLoading={isFetching}
       error={error}

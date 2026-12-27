@@ -33,7 +33,7 @@ Play-port is a streaming service locator that helps users find where to watch mo
 - **Routes** in `src/routes/` — TanStack Router auto-generates `src/routeTree.gen.ts` (do not edit manually)
 - **API clients** in `src/api/` — class-based with interfaces (SearchApi, TitleApi, RegionApi, ProviderApi, TrendingApi, DiscoverApi). Injected via router context, making them available to all routes
 - **MSW** (`src/mocks/`) provides mock API handlers in dev mode, initialized conditionally in `main.tsx`
-- **User preferences** (region, providers) stored in browser cookies
+- **User preferences** (region, providers) stored in browser cookies; **My List** (saved titles) in `localStorage` via `src/utils/myList.ts`
 
 ### Backend (`/functions`)
 
@@ -59,4 +59,4 @@ Play-port is a streaming service locator that helps users find where to watch mo
 ## Project Documentation
 
 - Project documentation lives in `docs/` (start at `docs/index.md`): per-part architecture (`architecture-web.md`, `architecture-backend.md`), API contracts, data models, component inventory, and dev/deployment guides. Consult these first when planning changes, and keep them in sync when architecture, endpoints, or components change.
-- `docs/watchlist/` holds plans (PRD, architecture, epics) for a watchlist + availability email feature that is not built yet.
+- `docs/watchlist/` holds plans (PRD, architecture, epics) for the watchlist + availability email feature. Epic 1 (My List) is built; Epic 2 (emails) is not.

@@ -7,6 +7,7 @@ import BaseBox from '../atoms/BaseBox';
 import BaseImage from '../atoms/BaseImage';
 import BaseTypography from '../atoms/BaseTypography';
 import BaseChip from '../atoms/BaseChip';
+import SaveTitleButton from './SaveTitleButton';
 
 interface TitleItemProps {
   title: SearchResult;
@@ -25,7 +26,7 @@ export default function TitleItem({
     return words.slice(0, 40).join(' ') + (words.length > 40 ? '…' : '');
   }, [title]);
 
-  return (
+  const card = (
     <BaseCard
       sx={{
         width: '100%',
@@ -101,6 +102,7 @@ export default function TitleItem({
               alignItems: 'flex-start',
               gap: 1,
               mb: 0.5,
+              pr: interactive ? 4 : 0,
             }}
           >
             <BaseTypography
@@ -162,5 +164,24 @@ export default function TitleItem({
         </BaseBox>
       </BaseBox>
     </BaseCard>
+  );
+
+  if (!interactive) return card;
+
+  return (
+    <BaseBox sx={{ position: 'relative' }}>
+      {card}
+      <BaseBox sx={{ position: 'absolute', top: 8, right: 8 }}>
+        <SaveTitleButton
+          iconOnly
+          title={{
+            media_type: title.media_type,
+            id: title.id,
+            name: title.title,
+            poster: title.poster_url ?? '',
+          }}
+        />
+      </BaseBox>
+    </BaseBox>
   );
 }

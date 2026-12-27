@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as MylistRouteImport } from './routes/mylist'
 import { Route as TonightRouteImport } from './routes/tonight'
 import { Route as DevBonesRouteImport } from './routes/dev/bones'
 import { Route as TitleTypeIdRouteImport } from './routes/title/$type/$id'
@@ -17,6 +18,11 @@ import { Route as TitleTypeIdRouteImport } from './routes/title/$type/$id'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MylistRoute = MylistRouteImport.update({
+  id: '/mylist',
+  path: '/mylist',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TonightRoute = TonightRouteImport.update({
@@ -37,12 +43,14 @@ const TitleTypeIdRoute = TitleTypeIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/mylist': typeof MylistRoute
   '/tonight': typeof TonightRoute
   '/dev/bones': typeof DevBonesRoute
   '/title/$type/$id': typeof TitleTypeIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/mylist': typeof MylistRoute
   '/tonight': typeof TonightRoute
   '/dev/bones': typeof DevBonesRoute
   '/title/$type/$id': typeof TitleTypeIdRoute
@@ -50,20 +58,28 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/mylist': typeof MylistRoute
   '/tonight': typeof TonightRoute
   '/dev/bones': typeof DevBonesRoute
   '/title/$type/$id': typeof TitleTypeIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/tonight' | '/dev/bones' | '/title/$type/$id'
+  fullPaths: '/' | '/mylist' | '/tonight' | '/dev/bones' | '/title/$type/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/tonight' | '/dev/bones' | '/title/$type/$id'
-  id: '__root__' | '/' | '/tonight' | '/dev/bones' | '/title/$type/$id'
+  to: '/' | '/mylist' | '/tonight' | '/dev/bones' | '/title/$type/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/mylist'
+    | '/tonight'
+    | '/dev/bones'
+    | '/title/$type/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  MylistRoute: typeof MylistRoute
   TonightRoute: typeof TonightRoute
   DevBonesRoute: typeof DevBonesRoute
   TitleTypeIdRoute: typeof TitleTypeIdRoute
@@ -76,6 +92,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mylist': {
+      id: '/mylist'
+      path: '/mylist'
+      fullPath: '/mylist'
+      preLoaderRoute: typeof MylistRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tonight': {
@@ -104,6 +127,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  MylistRoute: MylistRoute,
   TonightRoute: TonightRoute,
   DevBonesRoute: DevBonesRoute,
   TitleTypeIdRoute: TitleTypeIdRoute,

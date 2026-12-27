@@ -14,6 +14,7 @@ Live: https://missingcurlybracket.github.io/play-port/
 - Remember the user's region and preferred providers in browser cookies
 - "What should I watch tonight?" picker (`/tonight`): three titles at a time on
   your subscriptions, filtered by genre, TMDB rating and length
+- My List (`/mylist`): save titles on this device and see which are on your services
 
 ## Architecture
 
@@ -118,4 +119,4 @@ Tests run on Vitest with Chai assertions in Vitest's default Node environment.
 
 Project documentation lives in [`docs/`](./docs/index.md): per-part architecture,
 the API contract, data models, the component inventory, and dev/deployment guides.
-Plans for the unbuilt watchlist feature are in [`docs/watchlist/`](./docs/watchlist/prd.md).
+My List is built; plans for its availability emails, not built yet, are in [`docs/watchlist/`](./docs/watchlist/prd.md).

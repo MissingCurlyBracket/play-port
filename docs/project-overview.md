@@ -91,6 +91,7 @@ on the client and forwarded as query-string parameters. See
 - **Per-title providers** — flatrate providers for a title, optionally scoped to a region and the user's subscribed provider IDs.
 - **Preferences** — region + provider selection stored in cookies (1-year max-age), surfaced through a preferences dialog.
 - **Suggestions** — "suggest a movie / TV show" opens the `/tonight` picker: three titles at a time on the user's subscriptions, filtered by genre, TMDB rating and length.
+- **My List** — save titles on this device and see which are on the user's services.
 - **Title detail page** — backdrop hero, expandable overview, IMDb rating/genre/director/cast, and clickable provider tiles.
 - **Trending backdrop** — home hero uses a random trending movie backdrop.
 

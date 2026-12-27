@@ -2,7 +2,6 @@ import type { TonightFilters } from '../helpers/tonightFilters.ts';
 import type { SearchResult } from './SearchApi.ts';
 
 export interface DiscoveredTitle extends SearchResult {
-  media_type: 'movie' | 'tv';
   rating: number;
 }
 
