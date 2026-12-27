@@ -25,6 +25,7 @@ play-port/
 ├── functions/                  # Part: backend (AWS Lambda)
 │   ├── handler.ts              # All Lambda handlers (one export per endpoint)
 │   ├── discover.ts             # Discover handlers, re-exported by handler.ts
+│   ├── recommendations.ts      # Recommendation handlers, re-exported by handler.ts
 │   ├── titleSummary.ts         # TMDB title → client-ready summary
 │   ├── tmdb.ts / http.ts       # Shared TMDB access and responses
 │   ├── routes.ts               # Path → handler map, shared by CDK and the local server
@@ -51,7 +52,7 @@ play-port/
 │   ├── components/             # Atomic-design component library
 │   │   ├── atoms/              # MUI wrappers (Base*), loaders, LinkButton, PlainList
 │   │   ├── molecules/          # Composed widgets (SearchBar, TitleItem, …)
-│   │   ├── organisms/          # PreferencesDialog, TonightFilterBar
+│   │   ├── organisms/          # PreferencesDialog, TonightFilterBar, MoreLikeThis
 │   │   └── templates/          # MainPageTemplate, ListPageTemplate (page layouts)
 │   ├── helpers/                # Pure functions (convertType, getImdbUrl, getProviderUrl)
 │   ├── mocks/                  # MSW browser worker + request handlers (dev only)

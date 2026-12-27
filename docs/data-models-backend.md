@@ -96,6 +96,10 @@ interface DiscoverPage {
 }
 ```
 
+### Recommendation — `src/api/TitleApi.ts`
+
+`DiscoveredTitle` plus `available: boolean` (on one of the user's subscriptions).
+
 ## Upstream shapes (TMDB / OMDb → backend)
 
 These are the raw shapes the handlers parse before mapping to DTOs. Full
@@ -108,7 +112,7 @@ definitions are the `Tmdb*` / `Omdb*` interfaces in `functions/handler.ts`.
 | `TmdbRegionsResponse` / `Region` | `watch/providers/regions` | `Region[]` |
 | `TmdbAvailableProvidersResponse` | `watch/providers/{movie,tv}` | `Provider[]` |
 | `TmdbTrendingItem` | `trending/movie/week` | `TrendingMovie` |
-| `TmdbTitle` (`functions/tmdb.ts`) | `discover/{movie,tv}` | `DiscoverPage` |
+| `TmdbTitle` (`functions/tmdb.ts`) | `discover/{movie,tv}`, `{movie,tv}/{id}/recommendations` | `DiscoverPage` / `Recommendation[]` |
 | `TmdbMovieDetails` / `TmdbTvDetails` (+ `external_ids`) | `{movie,tv}/{id}` | `TitleDetails` |
 | `OmdbInfo` | `omdbapi.com` | `imdb_rating`/`genre`/`director`/`actors` on `TitleDetails` |
 

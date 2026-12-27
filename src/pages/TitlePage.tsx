@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import SkeletonCard from '../components/atoms/SkeletonCard.tsx';
 import type { Provider, TitleDetails } from '../api/TitleApi.ts';
 import SourceItem from '../components/molecules/SourceItem.tsx';
@@ -16,12 +16,14 @@ export interface TitlePageProps {
   title?: TitleDetails;
   providers?: Provider[];
   providersLoading?: boolean;
+  moreLikeThis?: ReactNode;
 }
 
 export default function TitlePage({
   title,
   providers,
   providersLoading,
+  moreLikeThis,
 }: Readonly<TitlePageProps>) {
   const [overviewExpanded, setOverviewExpanded] = useState(false);
   const [overviewClamped, setOverviewClamped] = useState(false);
@@ -320,6 +322,7 @@ export default function TitlePage({
             </BaseTypography>
           </BaseBox>
         )}
+        {moreLikeThis}
       </BaseContainer>
     </BaseBox>
   );

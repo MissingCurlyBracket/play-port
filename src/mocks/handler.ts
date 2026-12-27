@@ -2,7 +2,11 @@ import { http, HttpResponse, delay } from 'msw';
 
 const SKELETON_DEMO_DELAY_MS = 2000;
 import type { SearchResult } from '../api/SearchApi.ts';
-import type { Provider, TitleDetails } from '../api/TitleApi.ts';
+import type {
+  Provider,
+  Recommendation,
+  TitleDetails,
+} from '../api/TitleApi.ts';
 import type { TrendingMovie } from '../api/TrendingApi.ts';
 import type { DiscoverPage } from '../api/DiscoverApi.ts';
 
@@ -156,6 +160,25 @@ export const handlers = [
     }
 
     return HttpResponse.json(mockProviders);
+  }),
+
+  http.get('*/:type/:id/recommendations', ({ request, params }) => {
+    console.log('MSW intercepted: ', request.url);
+    const type = params.type as 'movie' | 'tv';
+    const mockRecommendations: Recommendation[] = Array.from(
+      { length: 12 },
+      (_, i) => ({
+        id: 130000 + i,
+        title: `Similar ${type === 'movie' ? 'Movie' : 'Show'} ${i + 1}`,
+        overview: '',
+        release_date: '2022',
+        media_type: type,
+        poster_url: `https://placehold.co/500x750/1a1430/c9beec?text=Similar+${i + 1}`,
+        rating: 7.1,
+        available: new URL(request.url).searchParams.has('region') && i < 4,
+      }),
+    );
+    return HttpResponse.json(mockRecommendations);
   }),
 
   http.get('*/movie/:id', ({ request, params }) => {

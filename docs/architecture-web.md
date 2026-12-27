@@ -57,7 +57,7 @@ GitHub Pages can't do SPA path rewrites. `autoCodeSplitting` is on. Routes:
 | `/` | `routes/index.tsx` | Home: prefetch regions + trending; search mutation; render `MainPage` |
 | `/tonight` | `routes/tonight.tsx` | Picker: filters live in the URL search params; pages of shuffled titles shown three at a time; render `TonightPage` |
 | `/mylist` | `routes/mylist.tsx` | Saved titles with availability per title; render `MyListPage` |
-| `/title/$type/$id` | `routes/title/$type/$id.tsx` | Prefetch title details + providers (region/providers from cookies); render `TitlePage` |
+| `/title/$type/$id` | `routes/title/$type/$id.tsx` | Prefetch title details, providers and recommendations (region/providers from cookies); render `TitlePage` |
 | `/dev/bones` | `routes/dev/bones.tsx` | Dev-only surface for capturing boneyard skeleton shapes |
 | (root) | `routes/__root.tsx` | Layout: floating back button on non-home routes, `<Outlet/>`, router devtools |
 
@@ -67,6 +67,7 @@ GitHub Pages can't do SPA path rewrites. `autoCodeSplitting` is on. Routes:
 
 - **Server state:** TanStack React Query. Query keys in use: `['regions']`,
   `['trending']`, `['title', type, id]`, `['providers', type, id, region, providers]`,
+  `['recommendations', type, id, region, providers]`,
   `['discover', filters, region, providers]` (infinite) and its `['discover-batch', …]`
   position, kept in the cache so going back from a title restores it;
   search uses a mutation keyed `['search']`. Route `loader`s call
@@ -124,7 +125,7 @@ is injected at build time. See [deployment-guide.md](./deployment-guide.md).
 
 Vitest (default Node environment, `globals: true`) with Chai assertions and Vitest's
 `vi` for stubs. Rendering components in tests needs a DOM environment configured first.
-Covered so far: `DiscoverApi` and the helpers in `src/helpers/` and My List storage. The DI + interface
+Covered so far: `DiscoverApi`, `TitleApi` recommendations, the helpers in `src/helpers/` and My List storage. The DI + interface
 design makes API clients and presentational pages the natural test targets.
 
 ## Notable Constraints & Gotchas

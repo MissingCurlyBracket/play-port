@@ -2,6 +2,10 @@ import type { APIGatewayProxyEvent } from 'aws-lambda';
 import { headers } from './http.ts';
 
 export { discoverMovies, discoverTvShows } from './discover.ts';
+export {
+  getMovieRecommendations,
+  getTvRecommendations,
+} from './recommendations.ts';
 
 // Declare process for TS if types are missing in this context
 // oxlint-disable-next-line no-var

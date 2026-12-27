@@ -40,7 +40,7 @@ Play-port is a streaming service locator that helps users find where to watch mo
 - AWS Lambda functions behind an HTTP API, defined with AWS CDK in `infra/`, built with esbuild
 - Deploys only to the personal AWS account pinned in `infra/app.ts` (`default` AWS profile), never `mypilli`
 - `functions/handler.ts` exports all Lambda handlers (newer ones live in their own module, such as `functions/discover.ts`, and are re-exported) that proxy TMDB API v3 (detail endpoints also enrich with IMDb data from OMDb)
-- Endpoints: `/search`, `/movie/{movieId}/providers`, `/tv/{seriesId}/providers`, `/regions`, `/providers`, `/trending`, `/movie/{movieId}`, `/tv/{seriesId}`, `/discover/movie`, `/discover/tv`
+- Endpoints: `/search`, `/movie/{movieId}/providers`, `/tv/{seriesId}/providers`, `/regions`, `/providers`, `/trending`, `/movie/{movieId}`, `/tv/{seriesId}`, `/movie/{movieId}/recommendations`, `/tv/{seriesId}/recommendations`, `/discover/movie`, `/discover/tv`
 - Adding an endpoint requires both a handler export in `functions/handler.ts` and a route in `functions/routes.ts` (plus a matching MSW mock in `src/mocks/handler.ts`)
 - Runtime: Node.js 24.x, deployed to eu-central-1
 

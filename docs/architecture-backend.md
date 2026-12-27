@@ -48,7 +48,7 @@ All responses carry permissive CORS headers (`Access-Control-Allow-Origin: *`).
 
 ## Endpoints
 
-Ten functions (see [api-contracts-backend.md](./api-contracts-backend.md) for
+Twelve functions (see [api-contracts-backend.md](./api-contracts-backend.md) for
 full detail):
 
 | Function export | Method & path | Purpose |
@@ -61,6 +61,8 @@ full detail):
 | `getTrending` | `GET /trending` | Trending movies (this week), ~50 with backdrops |
 | `getMovieDetails` | `GET /movie/{movieId}` | Movie detail + IMDb enrichment |
 | `getTvDetails` | `GET /tv/{seriesId}` | TV detail + IMDb enrichment |
+| `getMovieRecommendations` | `GET /movie/{movieId}/recommendations` | Similar movies, available ones first |
+| `getTvRecommendations` | `GET /tv/{seriesId}/recommendations` | Similar TV shows, available ones first |
 | `discoverMovies` | `GET /discover/movie` | Movies matching the picker's filters |
 | `discoverTvShows` | `GET /discover/tv` | TV shows matching the picker's filters |
 
@@ -75,7 +77,8 @@ provider IDs) is owned by the client (cookies) and passed in as query params.
 
 - **TMDB v3** (`https://api.themoviedb.org/3/...`): search/multi, watch/providers,
   watch/providers/regions, watch/providers/{movie,tv}, trending/movie/week,
-  {movie,tv}/{id} (with `append_to_response=external_ids`), discover/{movie,tv}.
+  {movie,tv}/{id} (with `append_to_response=external_ids`), discover/{movie,tv},
+  {movie,tv}/{id}/recommendations.
   Image URLs are composed against `https://image.tmdb.org/t/p/<size>/`.
 - **OMDb** (`https://www.omdbapi.com/?i=<imdbId>&apikey=...`): IMDb rating, genre,
   director, first four actors. Called only from the detail handlers, gated on
@@ -91,6 +94,8 @@ provider IDs) is owned by the client (cookies) and passed in as query params.
   restricted to subscriptions in the user's region, so no per-title availability
   calls are needed. Shared TMDB access and error handling live in `tmdb.ts` and
   `http.ts`.
+- **Recommendation availability:** one `watch/providers` call per recommendation
+  (up to 20, in parallel) when `region` and `providers` are given. Flatrate only.
 - **Trending pagination:** `getTrending` fetches `ceil(50/20)=3` pages
   concurrently, keeps items with a backdrop, and slices to 50.
 - **Fail-fast on fan-out:** trending propagates the first failed page's status.
@@ -109,8 +114,8 @@ secrets. See [deployment-guide.md](./deployment-guide.md).
 
 ## Testing Strategy
 
-`functions/localServer.test.ts` covers the local server. `functions/discover.test.ts`
-covers the discover handlers; the handlers in `handler.ts` have no tests yet. They are pure `event → response` functions,
+`functions/localServer.test.ts` covers the local server. `discover.test.ts` and
+`recommendations.test.ts` cover those handlers; the handlers in `handler.ts` have no tests yet. They are pure `event → response` functions,
 so they are straightforward to unit test by stubbing `fetch`. The frontend's MSW
 handlers mirror these contracts for integration-level confidence.
 

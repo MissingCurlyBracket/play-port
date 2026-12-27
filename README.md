@@ -14,6 +14,7 @@ Live: https://missingcurlybracket.github.io/play-port/
 - Remember the user's region and preferred providers in browser cookies
 - "What should I watch tonight?" picker (`/tonight`): three titles at a time on
   your subscriptions, filtered by genre, TMDB rating and length
+- "More like this" on title pages, with titles on your services first
 - My List (`/mylist`): save titles on this device and see which are on your services
 
 ## Architecture
@@ -40,11 +41,12 @@ Live: https://missingcurlybracket.github.io/play-port/
 
 - AWS Lambda functions behind an HTTP API, defined with AWS CDK in `infra/`
   and bundled with esbuild. Routes live in `functions/routes.ts`
-- `functions/handler.ts` exports every handler (`functions/discover.ts` holds the
-  discover ones) — all of them proxy TMDB API v3
+- `functions/handler.ts` exports every handler (`discover.ts` and
+  `recommendations.ts` hold the newer ones) — all of them proxy TMDB API v3
   (title-detail endpoints also enrich with IMDb data from OMDb)
 - Endpoints: `/search`, `/movie/{movieId}/providers`, `/tv/{seriesId}/providers`,
   `/regions`, `/providers`, `/trending`, `/movie/{movieId}`, `/tv/{seriesId}`,
+  `/movie/{movieId}/recommendations`, `/tv/{seriesId}/recommendations`,
   `/discover/movie`, `/discover/tv`
 - Node.js 24.x, deployed to `eu-central-1`
 

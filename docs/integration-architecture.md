@@ -39,7 +39,7 @@ reason the backend exists.
   | Client | Endpoint(s) |
   |---|---|
   | `SearchApi` | `/search?name=` |
-  | `TitleApi` | `/{type}/{id}`, `/{type}/{id}/providers?region=&providers=` |
+  | `TitleApi` | `/{type}/{id}`, `/{type}/{id}/providers?region=&providers=`, `/{type}/{id}/recommendations?region=&providers=` |
   | `RegionApi` | `/regions` |
   | `ProviderApi` | `/providers?region=` |
   | `TrendingApi` | `/trending` |
@@ -81,7 +81,8 @@ input.
 In `import.meta.env.DEV`, `src/main.tsx` starts an MSW service worker
 (`/play-port/mockServiceWorker.js`) **before** rendering. `src/mocks/handler.ts`
 intercepts every backend path (`*/search`, `*/trending`, `*/discover/:type`,
-`*/{movie,tv}/:id`, `*/{movie,tv}/:id/providers`, `*/regions`, `*/providers`) and
+`*/{movie,tv}/:id`, `*/{movie,tv}/:id/providers`,
+`*/:type/:id/recommendations`, `*/regions`, `*/providers`) and
 returns fixtures — so the SPA runs with **no backend and no TMDB token**. The
 search and provider mocks add a 2s delay to exercise skeleton loaders. Unhandled
 requests fall through (logged, not blocked).

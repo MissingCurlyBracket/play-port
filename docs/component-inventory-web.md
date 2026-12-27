@@ -35,11 +35,12 @@ place to standardize styling/props.
 | `LoadingSpinner` | Spinner atom |
 | `SkeletonCard` | boneyard-js skeleton wrapper (renders bone shapes while `loading`) |
 
-## Molecules — `src/components/molecules/` (10)
+## Molecules — `src/components/molecules/` (11)
 
 | Component | Purpose |
 |---|---|
 | `SaveTitleButton` | Saves a title to or removes it from My List; icon-only variant for cards |
+| `PosterCard` | Poster tile linking to a title, labelled when it is on the user's services |
 | `MyListItem` | Saved title card: link to the title, availability, remove button |
 | `FilterSelect` | Native select with an "any" option, used by the picker filters |
 | `BackdropHero` | Full-bleed backdrop image with gradient/blur; used by both the home layout and the title page hero |
@@ -50,11 +51,12 @@ place to standardize styling/props.
 | `ProviderSelect` | Multi-select of providers for the chosen region |
 | `SuggestionButtons` | "Suggest a movie / TV show" links to the `/tonight` picker; shows a hint when preferences are not set |
 
-## Organisms — `src/components/organisms/` (2)
+## Organisms — `src/components/organisms/` (3)
 
 | Component | Purpose |
 |---|---|
 | `PreferencesDialog` | Modal combining `RegionSelect` + `ProviderSelect`; lets the user pick a region and subscribed providers, then save (persisted to cookies by `MainPage`) |
+| `MoreLikeThis` | "More like this" section with loading, error and no-preferences states; hidden when empty |
 | `TonightFilterBar` | Movie/TV toggle plus genre, rating and (movies only) length filters |
 
 ## Templates — `src/components/templates/` (2)

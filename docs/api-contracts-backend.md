@@ -133,6 +133,22 @@ TV detail, same shape as movie detail (`media_type: "tv"`, `release_date` from
 - **Errors:** `400` if `seriesId` missing.
 - **Response:** `TitleDetails`.
 
+## GET /movie/{movieId}/recommendations
+
+Up to 12 TMDB recommendations, titles on the user's subscriptions first.
+
+- **Path:** `movieId` (required).
+- **Query params:** `region` and `providers` (CSV), both optional.
+- **Behavior:** with **both** params, checks each recommendation's flatrate
+  offers. Without them, or when a check fails, `available` is `false`.
+- **Errors:** `400` if `movieId` missing.
+- **Response:** `Recommendation[]`: the title shape of `/discover/movie` plus
+  `"available": boolean`.
+
+## GET /tv/{seriesId}/recommendations
+
+Identical to `/movie/{movieId}/recommendations`, for TV.
+
 ## GET /discover/movie
 
 Movies matching the picker's filters, most popular first, 20 per page.
@@ -174,6 +190,7 @@ Identical to `/discover/movie`, for TV (`media_type: "tv"`).
 | `/search` | `SearchApi` | `search({ name })` |
 | `/{type}/{id}/providers` | `TitleApi` | `getProviders({ type, id, region?, providers? })` |
 | `/{type}/{id}` | `TitleApi` | `getTitle({ type, id })` |
+| `/{type}/{id}/recommendations` | `TitleApi` | `getRecommendations({ type, id, region?, providers? })` |
 | `/regions` | `RegionApi` | `getRegions()` |
 | `/providers` | `ProviderApi` | `getProviders({ region })` |
 | `/trending` | `TrendingApi` | `getTrending()` |
