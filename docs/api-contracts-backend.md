@@ -9,8 +9,7 @@
 All endpoints are `GET`. Error responses use `{ "error": <string> }`. Handlers
 return `400` for missing required params, propagate the upstream status on a
 non-OK TMDB response, and return `500 { "error": "Internal server error" }` on an
-unexpected exception. Exception: `/popular/*` returns `500` for any upstream
-failure of the popular list. Source: `functions/handler.ts`; routes: `functions/routes.ts`.
+unexpected exception. Source: `functions/handler.ts`; routes: `functions/routes.ts`.
 
 ---
 
@@ -134,31 +133,53 @@ TV detail, same shape as movie detail (`media_type: "tv"`, `release_date` from
 - **Errors:** `400` if `seriesId` missing.
 - **Response:** `TitleDetails`.
 
-## GET /popular/movie
+## GET /movie/{movieId}/recommendations
 
-Popular movies, optionally filtered to titles available on the user's providers.
+Up to 12 TMDB recommendations, titles on the user's subscriptions first.
 
-- **Query params:** `region` (optional), `providers` (optional CSV).
-- **Behavior:** fetches TMDB `movie/popular`. If **both** `region` and `providers`
-  are given, checks each title's `watch/providers` and keeps only those available
-  (flatrate/rent/buy) on the requested provider IDs; otherwise returns the top 10.
-- **Response:** `PopularTitle[]`.
+- **Path:** `movieId` (required).
+- **Query params:** `region` and `providers` (CSV), both optional.
+- **Behavior:** with **both** params, checks each recommendation's flatrate
+  offers. Without them, or when a check fails, `available` is `false`.
+- **Errors:** `400` if `movieId` missing.
+- **Response:** `Recommendation[]`: the title shape of `/discover/movie` plus
+  `"available": boolean`.
+
+## GET /tv/{seriesId}/recommendations
+
+Identical to `/movie/{movieId}/recommendations`, for TV.
+
+## GET /discover/movie
+
+Movies matching the picker's filters, most popular first, 20 per page.
+
+- **Query params (all optional):** `page` (default 1), `region`, `providers` (CSV),
+  `genre` (TMDB genre ID), `rating` (minimum TMDB score), `runtime` (maximum minutes).
+- **Behavior:** calls TMDB `discover/movie`. With a `region`, only subscription
+  (flatrate) titles are returned, on any of `providers` when given. `providers`
+  without a `region` is ignored. A `rating` also requires at least 100 votes.
+- **Response:** `DiscoverPage`.
 
 ```jsonc
-[
-  {
-    "id": 123,
-    "title": "…",
-    "media_type": "movie",   // "movie" | "tv"
-    "poster_url": "https://image.tmdb.org/t/p/w500/...",   // "" if none
-    "backdrop_url": "https://image.tmdb.org/t/p/w1280/..." // "" if none
-  }
-]
+{
+  "titles": [
+    {
+      "id": 603,
+      "title": "The Matrix",
+      "overview": "…",
+      "release_date": "1999",   // year only, "" if unknown
+      "media_type": "movie",    // "movie" | "tv"
+      "poster_url": "https://image.tmdb.org/t/p/w500/...",   // "" if none
+      "rating": 8.2             // TMDB score, 0 if unrated
+    }
+  ],
+  "next_page": 2                // null on the last page
+}
 ```
 
-## GET /popular/tv
+## GET /discover/tv
 
-Identical to `/popular/movie`, for TV (`media_type: "tv"`).
+Identical to `/discover/movie`, for TV (`media_type: "tv"`).
 
 ---
 
@@ -169,9 +190,10 @@ Identical to `/popular/movie`, for TV (`media_type: "tv"`).
 | `/search` | `SearchApi` | `search({ name })` |
 | `/{type}/{id}/providers` | `TitleApi` | `getProviders({ type, id, region?, providers? })` |
 | `/{type}/{id}` | `TitleApi` | `getTitle({ type, id })` |
+| `/{type}/{id}/recommendations` | `TitleApi` | `getRecommendations({ type, id, region?, providers? })` |
 | `/regions` | `RegionApi` | `getRegions()` |
 | `/providers` | `ProviderApi` | `getProviders({ region })` |
 | `/trending` | `TrendingApi` | `getTrending()` |
-| `/popular/{type}` | `PopularApi` | `getPopular({ type, region?, providers? })` |
+| `/discover/{type}` | `DiscoverApi` | `discover({ filters, page, region?, providers? })` |
 
 Dev fixtures mirroring these contracts live in `src/mocks/handler.ts`.

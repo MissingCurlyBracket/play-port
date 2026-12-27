@@ -1,13 +1,10 @@
 import MovieIcon from '@mui/icons-material/Movie';
 import TvIcon from '@mui/icons-material/Tv';
 import BaseBox from '../atoms/BaseBox';
-import BaseButton from '../atoms/BaseButton';
 import BaseTypography from '../atoms/BaseTypography';
-import LoadingSpinner from '../atoms/LoadingSpinner';
+import LinkButton from '../atoms/LinkButton';
 
 interface SuggestionButtonsProps {
-  onSuggest: (type: 'movie' | 'tv') => void;
-  loadingType: 'movie' | 'tv' | null;
   hasPreferences: boolean;
 }
 
@@ -18,7 +15,7 @@ const buttonSx = {
   boxShadow: '0 8px 32px rgba(0, 0, 0, 0.45)',
   transition:
     'border-color 160ms ease, box-shadow 160ms ease, color 160ms ease',
-  '&:hover': {
+  '&:hover, &:focus-visible': {
     backgroundColor: 'rgba(26, 20, 48, 0.6)',
     borderColor: 'primary.main',
     boxShadow: '0 8px 36px rgba(140, 114, 208, 0.3)',
@@ -27,14 +24,8 @@ const buttonSx = {
 };
 
 export default function SuggestionButtons({
-  onSuggest,
-  loadingType,
   hasPreferences,
 }: Readonly<SuggestionButtonsProps>) {
-  const isMovieLoading = loadingType === 'movie';
-  const isTvLoading = loadingType === 'tv';
-  const anyLoading = loadingType !== null;
-
   return (
     <BaseBox
       sx={{
@@ -52,28 +43,26 @@ export default function SuggestionButtons({
           justifyContent: 'center',
         }}
       >
-        <BaseButton
+        <LinkButton
+          to="/tonight"
+          search={{ type: 'movie' }}
           variant="outlined"
           color="primary"
-          startIcon={
-            isMovieLoading ? <LoadingSpinner size={18} /> : <MovieIcon />
-          }
-          onClick={() => onSuggest('movie')}
-          disabled={anyLoading}
+          startIcon={<MovieIcon />}
           sx={buttonSx}
         >
           Suggest a movie
-        </BaseButton>
-        <BaseButton
+        </LinkButton>
+        <LinkButton
+          to="/tonight"
+          search={{ type: 'tv' }}
           variant="outlined"
           color="primary"
-          startIcon={isTvLoading ? <LoadingSpinner size={18} /> : <TvIcon />}
-          onClick={() => onSuggest('tv')}
-          disabled={anyLoading}
+          startIcon={<TvIcon />}
           sx={buttonSx}
         >
           Suggest a TV show
-        </BaseButton>
+        </LinkButton>
       </BaseBox>
       {!hasPreferences && (
         <BaseTypography

@@ -88,7 +88,7 @@ serves fixtures instead of hitting the backend. See
 
 ### Planned Features
 
-Watchlist and availability emails (not built yet):
+Watchlist (Epic 1, My List, is built) and availability emails (Epic 2, not built yet):
 
 - [PRD](./watchlist/prd.md) and [addendum](./watchlist/prd-addendum.md)
 - [Architecture](./watchlist/architecture.md)

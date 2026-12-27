@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import SkeletonCard from '../components/atoms/SkeletonCard.tsx';
 import type { Provider, TitleDetails } from '../api/TitleApi.ts';
 import SourceItem from '../components/molecules/SourceItem.tsx';
@@ -6,6 +6,7 @@ import BaseBox from '../components/atoms/BaseBox.tsx';
 import BaseTypography from '../components/atoms/BaseTypography.tsx';
 import BaseChip from '../components/atoms/BaseChip.tsx';
 import BaseContainer from '../components/atoms/BaseContainer.tsx';
+import SaveTitleButton from '../components/molecules/SaveTitleButton.tsx';
 import BackdropHero from '../components/molecules/BackdropHero.tsx';
 import convertType from '../helpers/convertType.ts';
 import getProviderUrl from '../helpers/getProviderUrl.ts';
@@ -15,12 +16,14 @@ export interface TitlePageProps {
   title?: TitleDetails;
   providers?: Provider[];
   providersLoading?: boolean;
+  moreLikeThis?: ReactNode;
 }
 
 export default function TitlePage({
   title,
   providers,
   providersLoading,
+  moreLikeThis,
 }: Readonly<TitlePageProps>) {
   const [overviewExpanded, setOverviewExpanded] = useState(false);
   const [overviewClamped, setOverviewClamped] = useState(false);
@@ -178,6 +181,14 @@ export default function TitlePage({
                       )}
                     </BaseBox>
                   )}
+                  <SaveTitleButton
+                    title={{
+                      media_type: title.media_type,
+                      id: title.id,
+                      name: title.title,
+                      poster: title.poster_url,
+                    }}
+                  />
                 </>
               )}
             </BaseBox>
@@ -311,6 +322,7 @@ export default function TitlePage({
             </BaseTypography>
           </BaseBox>
         )}
+        {moreLikeThis}
       </BaseContainer>
     </BaseBox>
   );

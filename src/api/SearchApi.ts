@@ -3,7 +3,7 @@ export interface SearchResult {
   title: string;
   overview: string;
   release_date: string;
-  media_type: string;
+  media_type: 'movie' | 'tv';
   poster_url?: string;
 }
 

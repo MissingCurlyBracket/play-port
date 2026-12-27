@@ -1,15 +1,15 @@
 import { type ReactElement, useEffect, useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
 import SkeletonCard from '../components/atoms/SkeletonCard.tsx';
 import type { SearchResult } from '../api/SearchApi.ts';
 import type { Provider } from '../api/TitleApi.ts';
 import type { Region } from '../api/RegionApi.ts';
-import type { PopularTitle } from '../api/PopularApi.ts';
 import { useDebounce } from 'use-debounce';
+import BookmarkIcon from '@mui/icons-material/Bookmark';
 import SettingsIcon from '@mui/icons-material/Settings';
 import CloseIcon from '@mui/icons-material/Close';
 import { IconButton } from '@mui/material';
 import BaseButton from '../components/atoms/BaseButton.tsx';
+import LinkButton from '../components/atoms/LinkButton.tsx';
 import BaseBox from '../components/atoms/BaseBox.tsx';
 import BaseTooltip from '../components/atoms/BaseTooltip.tsx';
 import BaseTypography from '../components/atoms/BaseTypography.tsx';
@@ -18,45 +18,46 @@ import SearchBar from '../components/molecules/SearchBar.tsx';
 import SuggestionButtons from '../components/molecules/SuggestionButtons.tsx';
 import PreferencesDialog from '../components/organisms/PreferencesDialog.tsx';
 import MainPageTemplate from '../components/templates/MainPageTemplate.tsx';
-import {
-  getProvidersFromCookie,
-  getRegionFromCookie,
-} from '../utils/cookies.ts';
+import { getProvidersFromCookie } from '../utils/cookies.ts';
 
 interface MainPageProps {
   searchFn: (title: string) => Promise<SearchResult[]>;
   getProviders: (params: { region: string }) => Promise<Provider[]>;
-  getPopular: (params: {
-    type: 'movie' | 'tv';
-    region?: string;
-    providers?: string;
-  }) => Promise<PopularTitle[]>;
   regions: Region[];
   regionsLoading?: boolean;
   error: Error | null;
   backdropUrl?: string;
 }
 
+const headerButtonSx = {
+  backgroundColor: 'rgba(26, 20, 48, 0.6)',
+  backdropFilter: 'blur(8px)',
+  borderColor: 'rgba(169, 148, 222, 0.4)',
+  boxShadow: '0 8px 32px rgba(0, 0, 0, 0.45)',
+  transition:
+    'border-color 160ms ease, box-shadow 160ms ease, color 160ms ease',
+  '&:hover, &:focus-visible': {
+    backgroundColor: 'rgba(26, 20, 48, 0.6)',
+    borderColor: 'primary.main',
+    boxShadow: '0 8px 36px rgba(140, 114, 208, 0.3)',
+    color: 'primary.light',
+  },
+};
+
 export default function MainPage({
   searchFn,
   getProviders,
-  getPopular,
   regions,
   regionsLoading,
   error,
   backdropUrl,
 }: Readonly<MainPageProps>): ReactElement {
-  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [debouncedSearch] = useDebounce(searchTerm, 400);
   const [selectedRegion, setSelectedRegion] = useState<Region | null>(null);
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [suggestLoading, setSuggestLoading] = useState<'movie' | 'tv' | null>(
-    null,
-  );
-  const [suggestError, setSuggestError] = useState<Error | null>(null);
   const [hasSelectedProviders, setHasSelectedProviders] = useState<boolean>(
     () => {
       const p = getProvidersFromCookie();
@@ -169,35 +170,6 @@ export default function MainPage({
     setIsModalOpen(false);
   };
 
-  const handleSuggest = async (type: 'movie' | 'tv') => {
-    setSuggestError(null);
-    setSuggestLoading(type);
-    try {
-      const region = getRegionFromCookie();
-      const providers = getProvidersFromCookie();
-      const results = await getPopular({ type, region, providers });
-      const top10 = results.slice(0, 10);
-      const pool = top10.length > 0 ? top10 : results;
-      if (pool.length === 0) {
-        setSuggestError(
-          new Error(
-            `No popular ${type === 'movie' ? 'movies' : 'TV shows'} available on your services right now. Try different providers.`,
-          ),
-        );
-        return;
-      }
-      const picked = pool[Math.floor(Math.random() * pool.length)];
-      navigate({
-        to: '/title/$type/$id',
-        params: { type, id: String(picked.id) },
-      });
-    } catch (e) {
-      setSuggestError(e as Error);
-    } finally {
-      setSuggestLoading(null);
-    }
-  };
-
   useEffect(() => {
     if (!debouncedSearch.trim()) {
       setSearchResults([]);
@@ -222,71 +194,63 @@ export default function MainPage({
     <MainPageTemplate
       backdropUrl={backdropUrl}
       header={
-        <BaseTooltip
-          open={!hasPreferences && !tooltipDismissed && !isModalOpen}
-          arrow
-          placement="bottom"
-          disableHoverListener
-          disableFocusListener
-          disableTouchListener
-          slotProps={{ tooltip: { sx: { pointerEvents: 'auto' } } }}
-          title={
-            <BaseBox
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 0.5,
-                pl: 0.5,
-              }}
-            >
-              <BaseTypography variant="body2">
-                Set your preferences to get started
-              </BaseTypography>
-              <IconButton
-                size="small"
-                aria-label="Dismiss tooltip"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setTooltipDismissed(true);
-                }}
-                sx={{ color: 'inherit', p: 0.25 }}
-              >
-                <CloseIcon fontSize="small" />
-              </IconButton>
-            </BaseBox>
-          }
-        >
-          <BaseButton
+        <BaseBox sx={{ display: 'flex', gap: 1 }}>
+          <LinkButton
+            to="/mylist"
             variant="outlined"
             color="primary"
-            startIcon={<SettingsIcon />}
-            onClick={handleOpenModal}
-            sx={{
-              backgroundColor: 'rgba(26, 20, 48, 0.6)',
-              backdropFilter: 'blur(8px)',
-              borderColor: 'rgba(169, 148, 222, 0.4)',
-              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.45)',
-              transition:
-                'border-color 160ms ease, box-shadow 160ms ease, color 160ms ease',
-              '&:hover': {
-                backgroundColor: 'rgba(26, 20, 48, 0.6)',
-                borderColor: 'primary.main',
-                boxShadow: '0 8px 36px rgba(140, 114, 208, 0.3)',
-                color: 'primary.light',
-              },
-            }}
+            startIcon={<BookmarkIcon />}
+            sx={headerButtonSx}
           >
-            Preferences
-          </BaseButton>
-        </BaseTooltip>
+            My List
+          </LinkButton>
+          <BaseTooltip
+            open={!hasPreferences && !tooltipDismissed && !isModalOpen}
+            arrow
+            placement="bottom"
+            disableHoverListener
+            disableFocusListener
+            disableTouchListener
+            slotProps={{ tooltip: { sx: { pointerEvents: 'auto' } } }}
+            title={
+              <BaseBox
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 0.5,
+                  pl: 0.5,
+                }}
+              >
+                <BaseTypography variant="body2">
+                  Set your preferences to get started
+                </BaseTypography>
+                <IconButton
+                  size="small"
+                  aria-label="Dismiss tooltip"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setTooltipDismissed(true);
+                  }}
+                  sx={{ color: 'inherit', p: 0.25 }}
+                >
+                  <CloseIcon fontSize="small" />
+                </IconButton>
+              </BaseBox>
+            }
+          >
+            <BaseButton
+              variant="outlined"
+              color="primary"
+              startIcon={<SettingsIcon />}
+              onClick={handleOpenModal}
+              sx={headerButtonSx}
+            >
+              Preferences
+            </BaseButton>
+          </BaseTooltip>
+        </BaseBox>
       }
-      suggestionButtons={
-        <SuggestionButtons
-          onSuggest={handleSuggest}
-          loadingType={suggestLoading}
-          hasPreferences={hasPreferences}
-        />
-      }
+      suggestionButtons={<SuggestionButtons hasPreferences={hasPreferences} />}
       searchBar={
         <SearchBar
           value={searchTerm}
@@ -358,7 +322,7 @@ export default function MainPage({
           )
         )
       }
-      error={suggestError ?? error}
+      error={error}
     />
   );
 }

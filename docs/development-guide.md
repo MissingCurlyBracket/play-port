@@ -75,7 +75,7 @@ temporarily disable the MSW startup in `src/main.tsx`.
 
 Vitest with Chai assertions in the default Node environment (`globals: true`), and
 Vitest's `vi` for stubs. No DOM environment is set up, so component tests
-need `jsdom` installed and `environment: 'jsdom'` set first. Current coverage is minimal (`src/api/PopularApi.test.ts`). Good test
+need `jsdom` installed and `environment: 'jsdom'` set first. Covered so far: `DiscoverApi`, `src/helpers/` picker logic, the discover handlers and the local server. Good test
 targets given the architecture: the `src/api/*` clients (stub `fetch`),
 presentational pages (`MainPage`/`TitlePage` via props), and backend handlers
 (pure `event → response`, stub `fetch`).

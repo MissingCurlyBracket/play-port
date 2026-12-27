@@ -82,17 +82,23 @@ interface TrendingMovie {
 }
 ```
 
-### PopularTitle — `src/api/PopularApi.ts`
+### DiscoverPage — `src/api/DiscoverApi.ts`
 
 ```ts
-interface PopularTitle {
-  id: number;
-  title: string;
+interface DiscoveredTitle extends SearchResult {
   media_type: 'movie' | 'tv';
-  poster_url: string;
-  backdrop_url: string;
+  rating: number;
+}
+
+interface DiscoverPage {
+  titles: DiscoveredTitle[];
+  next_page: number | null;
 }
 ```
+
+### Recommendation — `src/api/TitleApi.ts`
+
+`DiscoveredTitle` plus `available: boolean` (on one of the user's subscriptions).
 
 ## Upstream shapes (TMDB / OMDb → backend)
 
@@ -105,7 +111,8 @@ definitions are the `Tmdb*` / `Omdb*` interfaces in `functions/handler.ts`.
 | `TmdbProvidersResponse` | `{movie,tv}/{id}/watch/providers` | `Provider[]` (flatrate) |
 | `TmdbRegionsResponse` / `Region` | `watch/providers/regions` | `Region[]` |
 | `TmdbAvailableProvidersResponse` | `watch/providers/{movie,tv}` | `Provider[]` |
-| `TmdbTrendingItem` | `trending/movie/week` | `TrendingMovie` / `PopularTitle` |
+| `TmdbTrendingItem` | `trending/movie/week` | `TrendingMovie` |
+| `TmdbTitle` (`functions/tmdb.ts`) | `discover/{movie,tv}`, `{movie,tv}/{id}/recommendations` | `DiscoverPage` / `Recommendation[]` |
 | `TmdbMovieDetails` / `TmdbTvDetails` (+ `external_ids`) | `{movie,tv}/{id}` | `TitleDetails` |
 | `OmdbInfo` | `omdbapi.com` | `imdb_rating`/`genre`/`director`/`actors` on `TitleDetails` |
 

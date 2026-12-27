@@ -21,7 +21,7 @@ import '@fontsource/roboto/700.css';
 import RegionApi from './api/RegionApi.ts';
 import ProviderApi from './api/ProviderApi.ts';
 import TrendingApi from './api/TrendingApi.ts';
-import PopularApi from './api/PopularApi.ts';
+import DiscoverApi from './api/DiscoverApi.ts';
 import theme from './theme.ts';
 
 const queryClient = new QueryClient();
@@ -30,7 +30,7 @@ const titleApi = new TitleApi();
 const regionApi = new RegionApi();
 const providerApi = new ProviderApi();
 const trendingApi = new TrendingApi();
-const popularApi = new PopularApi();
+const discoverApi = new DiscoverApi();
 const router = createRouter({
   routeTree,
   context: {
@@ -40,9 +40,10 @@ const router = createRouter({
     queryClient,
     providerApi,
     trendingApi,
-    popularApi,
+    discoverApi,
   },
   history: createHashHistory(),
+  scrollRestoration: true,
 });
 
 // Register the router instance for type safety
@@ -58,7 +59,7 @@ declare module '@tanstack/react-router' {
     regionApi: RegionApi;
     providerApi: ProviderApi;
     trendingApi: TrendingApi;
-    popularApi: PopularApi;
+    discoverApi: DiscoverApi;
   }
 }
 

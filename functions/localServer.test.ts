@@ -61,6 +61,8 @@ const unusedHandlers: Handlers = {
   getTrending: unexpectedCall,
   getMovieDetails: unexpectedCall,
   getTvDetails: unexpectedCall,
-  getPopularMovies: unexpectedCall,
-  getPopularTvShows: unexpectedCall,
+  getMovieRecommendations: unexpectedCall,
+  getTvRecommendations: unexpectedCall,
+  discoverMovies: unexpectedCall,
+  discoverTvShows: unexpectedCall,
 };

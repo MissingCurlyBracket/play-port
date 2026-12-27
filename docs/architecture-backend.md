@@ -41,14 +41,14 @@ Common per-handler shape:
 2. Read path params (`movieId`/`seriesId`) and query params (`name`, `region`, `providers`).
 3. Validate required params → `400` with `{ error }` if missing.
 4. `fetch` the upstream TMDB endpoint with `Authorization: Bearer <token>`.
-5. Propagate a non-OK upstream status (`getPopular*` return `500` instead), or map the payload to a compact DTO.
+5. Propagate a non-OK upstream status, or map the payload to a compact DTO.
 6. Return `200` with JSON; catch-all → `500 { error: 'Internal server error' }`.
 
 All responses carry permissive CORS headers (`Access-Control-Allow-Origin: *`).
 
 ## Endpoints
 
-Ten functions (see [api-contracts-backend.md](./api-contracts-backend.md) for
+Twelve functions (see [api-contracts-backend.md](./api-contracts-backend.md) for
 full detail):
 
 | Function export | Method & path | Purpose |
@@ -61,8 +61,10 @@ full detail):
 | `getTrending` | `GET /trending` | Trending movies (this week), ~50 with backdrops |
 | `getMovieDetails` | `GET /movie/{movieId}` | Movie detail + IMDb enrichment |
 | `getTvDetails` | `GET /tv/{seriesId}` | TV detail + IMDb enrichment |
-| `getPopularMovies` | `GET /popular/movie` | Popular movies, optionally filtered by availability |
-| `getPopularTvShows` | `GET /popular/tv` | Popular TV, optionally filtered by availability |
+| `getMovieRecommendations` | `GET /movie/{movieId}/recommendations` | Similar movies, available ones first |
+| `getTvRecommendations` | `GET /tv/{seriesId}/recommendations` | Similar TV shows, available ones first |
+| `discoverMovies` | `GET /discover/movie` | Movies matching the picker's filters |
+| `discoverTvShows` | `GET /discover/tv` | TV shows matching the picker's filters |
 
 ## Data Architecture
 
@@ -75,7 +77,8 @@ provider IDs) is owned by the client (cookies) and passed in as query params.
 
 - **TMDB v3** (`https://api.themoviedb.org/3/...`): search/multi, watch/providers,
   watch/providers/regions, watch/providers/{movie,tv}, trending/movie/week,
-  {movie,tv}/{id} (with `append_to_response=external_ids`), {movie,tv}/popular.
+  {movie,tv}/{id} (with `append_to_response=external_ids`), discover/{movie,tv},
+  {movie,tv}/{id}/recommendations.
   Image URLs are composed against `https://image.tmdb.org/t/p/<size>/`.
 - **OMDb** (`https://www.omdbapi.com/?i=<imdbId>&apikey=...`): IMDb rating, genre,
   director, first four actors. Called only from the detail handlers, gated on
@@ -87,10 +90,12 @@ provider IDs) is owned by the client (cookies) and passed in as query params.
   `providers` CSV of provider IDs; without a `region` they de-dupe flatrate
   providers across all regions, with a `region` they return that region's flatrate
   set (both optionally filtered to the requested provider IDs).
-- **Availability-aware popularity:** `getPopular*` fetch popular titles, then (if
-  `region` + `providers` given) fan out one `watch/providers` call per title and
-  keep only those available on the requested providers (flatrate/rent/buy);
-  otherwise returns the top 10.
+- **Discover filters:** `discover*` map the picker's filters to TMDB `discover`,
+  restricted to subscriptions in the user's region, so no per-title availability
+  calls are needed. Shared TMDB access and error handling live in `tmdb.ts` and
+  `http.ts`.
+- **Recommendation availability:** one `watch/providers` call per recommendation
+  (up to 20, in parallel) when `region` and `providers` are given. Flatrate only.
 - **Trending pagination:** `getTrending` fetches `ceil(50/20)=3` pages
   concurrently, keeps items with a backdrop, and slices to 50.
 - **Fail-fast on fan-out:** trending propagates the first failed page's status.
@@ -109,8 +114,8 @@ secrets. See [deployment-guide.md](./deployment-guide.md).
 
 ## Testing Strategy
 
-`functions/localServer.test.ts` covers the local server. The Lambda handlers have no tests
-yet. They are pure `event → response` functions,
+`functions/localServer.test.ts` covers the local server. `discover.test.ts` and
+`recommendations.test.ts` cover those handlers; the handlers in `handler.ts` have no tests yet. They are pure `event → response` functions,
 so they are straightforward to unit test by stubbing `fetch`. The frontend's MSW
 handlers mirror these contracts for integration-level confidence.
 
