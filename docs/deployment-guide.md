@@ -92,7 +92,3 @@ targets is entirely determined by the `API_BASE_URL` secret at build time.
 
 - [architecture-backend.md](./architecture-backend.md) — what gets deployed
 - [development-guide.md](./development-guide.md) — running the same commands locally
-
----
-
-_Generated using BMAD Method `document-project` workflow_

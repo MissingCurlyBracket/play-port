@@ -114,7 +114,3 @@ Adding or changing an endpoint touches all three layers:
 2. **Frontend:** a `src/api/*` client method (+ inject in `main.tsx`/`__root.tsx` if new client).
 3. **Dev mocks:** matching handler in `src/mocks/handler.ts`.
 4. **Docs:** update `api-contracts-backend.md` and `data-models-backend.md`.
-
----
-
-_Generated using BMAD Method `document-project` workflow_

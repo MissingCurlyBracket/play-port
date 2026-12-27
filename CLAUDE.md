@@ -28,7 +28,7 @@ Play-port is a streaming service locator that helps users find where to watch mo
 - **Styling**: Tailwind CSS + Material-UI (MUI)
 - **Atomic design** component structure: `components/atoms/` (MUI wrappers like BaseButton, BaseBox), `components/molecules/` (SearchBar, TitleItem, RegionSelect), `components/organisms/` (PreferencesDialog), `components/templates/` (page layouts)
 - **Routes** in `src/routes/` — TanStack Router auto-generates `src/routeTree.gen.ts` (do not edit manually)
-- **API clients** in `src/api/` — class-based with interfaces (SearchApi, TitleApi, RegionApi, ProviderApi). Injected via router context, making them available to all routes
+- **API clients** in `src/api/` — class-based with interfaces (SearchApi, TitleApi, RegionApi, ProviderApi, TrendingApi, PopularApi). Injected via router context, making them available to all routes
 - **MSW** (`src/mocks/`) provides mock API handlers in dev mode, initialized conditionally in `main.tsx`
 - **User preferences** (region, providers) stored in browser cookies
 
@@ -44,14 +44,15 @@ Play-port is a streaming service locator that helps users find where to watch mo
 
 - `VITE_API_BASE_URL` — backend API URL (frontend, set in `.env`)
 - `TMDB_READ_ACCESS_TOKEN` — TMDB API bearer token (backend only)
+- `OMDB_API_KEY` — OMDb key for IMDb enrichment (backend only, optional)
 
 ## Code Style
 
 - Prettier: single quotes, semicolons, trailing commas, 2-space indent, 80 char width
-- ESLint flat config with TypeScript, React, React Hooks, and Prettier plugins
-- Test framework: Vitest with Chai assertions and jsdom environment
+- ESLint flat config with TypeScript, React, React Hooks, and React Refresh plugins
+- Test framework: Vitest with Chai assertions in the default Node environment
 
-## Project Documentation & BMAD
+## Project Documentation
 
-- Generated project documentation lives in `docs/` (start at `docs/index.md`): per-part architecture (`architecture-web.md`, `architecture-backend.md`), API contracts, data models, component inventory, and dev/deployment guides. Consult these first when planning changes, and keep them in sync when architecture, endpoints, or components change.
-- This repo uses BMAD Method (`bmm` module) for agentic development. Agents/workflows are installed as Claude Code skills (`.claude/skills/bmad-*`); config/scripts are in `_bmad/`; planning and implementation artifacts are written to `_bmad-output/`. Use the `bmad-help` skill to find the right workflow (e.g. `bmad-prd`, `bmad-architecture`, `bmad-create-epics-and-stories`, `bmad-create-story`, `bmad-dev-story`).
+- Project documentation lives in `docs/` (start at `docs/index.md`): per-part architecture (`architecture-web.md`, `architecture-backend.md`), API contracts, data models, component inventory, and dev/deployment guides. Consult these first when planning changes, and keep them in sync when architecture, endpoints, or components change.
+- `docs/watchlist/` holds plans (PRD, architecture, epics) for a watchlist + availability email feature that is not built yet.

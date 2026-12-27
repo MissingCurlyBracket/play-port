@@ -61,7 +61,7 @@ temporarily disable the MSW startup in `src/main.tsx`.
 | Dev server (SPA) | `npm run dev` |
 | Build (typecheck + bundle) | `npm run build` (`tsc -b && vite build`) |
 | Lint | `npm run lint` |
-| Type check | `npm run typecheck` (`tsc --noEmit`) |
+| Type check | `npm run typecheck` (`tsc -b`) |
 | Run tests | `npm run test` |
 | Tests (UI) | `npm run test:ui` |
 | Single test file | `npx vitest run path/to/file.test.ts` |
@@ -71,8 +71,9 @@ temporarily disable the MSW startup in `src/main.tsx`.
 
 ## Testing
 
-Vitest with Chai assertions in a jsdom environment (`globals: true`), `sinon` for
-stubs. Current coverage is minimal (`src/api/PopularApi.test.ts`). Good test
+Vitest with Chai assertions in the default Node environment (`globals: true`), and
+Vitest's `vi` for stubs. `jsdom` is installed but not configured, so component tests
+need `environment: 'jsdom'` set first. Current coverage is minimal (`src/api/PopularApi.test.ts`). Good test
 targets given the architecture: the `src/api/*` clients (stub `fetch`),
 presentational pages (`MainPage`/`TitlePage` via props), and backend handlers
 (pure `event → response`, stub `fetch`).
@@ -81,7 +82,7 @@ presentational pages (`MainPage`/`TitlePage` via props), and backend handlers
 
 - **Prettier:** single quotes, semicolons, trailing commas, 2-space indent, 80-char width.
 - **ESLint:** flat config (`eslint.config.js`) with TypeScript, React, React Hooks,
-  and Prettier plugins. Run `npm run lint`.
+  and React Refresh plugins. Run `npm run lint`.
 - Match the surrounding atomic-design + container/presentational conventions.
 
 ## Working conventions & gotchas
@@ -102,7 +103,3 @@ presentational pages (`MainPage`/`TitlePage` via props), and backend handlers
 - [architecture-web.md](./architecture-web.md) / [architecture-backend.md](./architecture-backend.md)
 - [integration-architecture.md](./integration-architecture.md)
 - [deployment-guide.md](./deployment-guide.md)
-
----
-
-_Generated using BMAD Method `document-project` workflow_

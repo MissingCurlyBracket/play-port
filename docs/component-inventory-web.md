@@ -36,12 +36,12 @@ place to standardize styling/props.
 | Component | Purpose |
 |---|---|
 | `BackdropHero` | Full-bleed backdrop image with gradient/blur; used by both the home layout and the title page hero |
-| `SearchBar` | Debounced search input (wraps `BaseTextField`); controlled `value`/`onChange`, loading state |
+| `SearchBar` | Search input (wraps `BaseTextField`); debouncing happens in `MainPage`; controlled `value`/`onChange`, loading state |
 | `TitleItem` | A single search result row (poster, title, year, overview); links to the title page; supports skeleton/`interactive={false}` mode |
 | `SourceItem` | A streaming-provider tile (logo, name, link out); used on the title page's "Available on" grid |
 | `RegionSelect` | Region picker (autocomplete over `Region[]`) |
 | `ProviderSelect` | Multi-select of providers for the chosen region |
-| `SuggestionButtons` | "Suggest a movie / TV show" buttons; disabled until preferences set; per-type loading state |
+| `SuggestionButtons` | "Suggest a movie / TV show" buttons; disabled only while a suggestion loads; shows a hint when preferences are not set; per-type loading state |
 
 ## Organisms — `src/components/organisms/` (1)
 
@@ -83,7 +83,3 @@ Presentational; own only view-local state, receive data/handlers as props.
   down.
 - If a component has a loading skeleton, capture its bone shape via
   `/dev/bones` + `npm run capture-bones` and register it in `src/bones/`.
-
----
-
-_Generated using BMAD Method `document-project` workflow_

@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:ui": "vitest --ui",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -b",
     "capture-bones": "boneyard-js build 'http://localhost:5173/play-port/#/dev/bones' && node scripts/remap-bones.mjs",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"

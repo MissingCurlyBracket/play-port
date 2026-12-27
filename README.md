@@ -9,7 +9,7 @@ Live: https://missingcurlybracket.github.io/play-port/
 ## Features
 
 - Search the TMDB catalogue for movies and TV shows
-- See per-title streaming providers (flatrate, rent, buy)
+- See per-title subscription streaming providers (flatrate only, not rent or buy)
 - Filter results by region
 - Remember the user's region and preferred providers in browser cookies
 - Trending and popular suggestions on the home screen
@@ -26,7 +26,7 @@ Live: https://missingcurlybracket.github.io/play-port/
 - Atomic component layout under `src/components/`: `atoms/`, `molecules/`,
   `organisms/`, `templates/`
 - Class-based API clients in `src/api/` (`SearchApi`, `TitleApi`, `RegionApi`,
-  `ProviderApi`) injected through router context
+  `ProviderApi`, `TrendingApi`, `PopularApi`) injected through router context
 - [MSW](https://mswjs.io/) handlers in `src/mocks/` mock the backend in dev mode
   (the `/search` and provider endpoints add a 2 s delay so skeleton loaders are
   visible while developing)
@@ -91,26 +91,21 @@ serverless.yml  Serverless Framework config for the backend
 
 ## Deployment
 
+Every push to `master` deploys both parts through GitHub Actions
+(`.github/workflows/main.yml`). To deploy manually:
+
 - **Frontend** → GitHub Pages via `npm run deploy` (publishes `dist/` with
   `gh-pages`).
-- **Backend** → `serverless deploy` to AWS (`eu-central-1`).
+- **Backend** → `npx serverless deploy` to AWS (`eu-central-1`).
 
 ## Code style
 
 Prettier (single quotes, semicolons, trailing commas, 2-space indent, 80-char width)
-and ESLint flat config with TypeScript, React, React Hooks, and Prettier plugins.
-Tests run on Vitest with Chai assertions in a jsdom environment.
+and ESLint flat config with TypeScript, React, React Hooks, and React Refresh plugins.
+Tests run on Vitest with Chai assertions in Vitest's default Node environment.
 
-## Documentation & AI-assisted development
+## Documentation
 
-Generated project documentation lives in [`docs/`](./docs/index.md) — start at
-`docs/index.md`. It covers per-part architecture, the full API contract, data
-models, the component inventory, and dev/deployment guides. These are the context
-files to point AI agents at when planning features.
-
-This repo is set up with [BMAD Method](https://bmadcode.com/) (`bmm` module) for
-agentic, spec-driven development. The agents and workflows are installed as Claude
-Code skills under `.claude/skills/` (all `bmad-*`); BMAD config and scripts live in
-`_bmad/`, and generated planning/implementation artifacts go to `_bmad-output/`.
-Invoke the `bmad-help` skill to get started, then skills like `bmad-prd`,
-`bmad-architecture`, and `bmad-create-epics-and-stories` to plan new work.
+Project documentation lives in [`docs/`](./docs/index.md): per-part architecture,
+the API contract, data models, the component inventory, and dev/deployment guides.
+Plans for the unbuilt watchlist feature are in [`docs/watchlist/`](./docs/watchlist/prd.md).

@@ -70,7 +70,7 @@ on the client and forwarded as query-string parameters. See
 | Mock server | MSW | 2.10 | Dev-only request interception |
 | Skeletons | boneyard-js | 1.8 | Captured "bone" shapes for loaders |
 | Debounce | use-debounce | 10.0 | Search input debouncing |
-| Tests | Vitest + Chai + jsdom | 4.1 / 6.2 | `globals: true` |
+| Tests | Vitest + Chai | 4.1 / 6.2 | `globals: true`, Node environment |
 
 ### Serverless API Stack
 
@@ -129,7 +129,7 @@ enables IMDb enrichment.
 
 Single npm package. `src/` is the SPA, `functions/` is the Lambda API,
 `scripts/` holds a boneyard remap helper, `public/` holds static assets + the
-MSW service worker, and `docs/` (this folder) holds generated documentation.
+MSW service worker, and `docs/` (this folder) holds project documentation.
 The whole thing is deployed by a single GitHub Actions workflow on push to
 `master`.
 
@@ -141,7 +141,3 @@ For detailed information, see:
 - [architecture-web.md](./architecture-web.md) / [architecture-backend.md](./architecture-backend.md) - Detailed architecture per part
 - [source-tree-analysis.md](./source-tree-analysis.md) - Directory structure
 - [development-guide.md](./development-guide.md) - Development workflow
-
----
-
-_Generated using BMAD Method `document-project` workflow_
