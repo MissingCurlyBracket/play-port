@@ -127,7 +127,3 @@ definitions are the `Tmdb*` / `Omdb*` interfaces in `functions/handler.ts`.
 - If persistence is ever introduced (e.g. caching TMDB responses, user accounts),
   this document and `architecture-backend.md` should be updated with the new
   datastore, schema, and migration strategy.
-
----
-
-_Generated using BMAD Method `document-project` workflow_

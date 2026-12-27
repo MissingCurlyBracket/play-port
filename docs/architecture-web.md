@@ -113,7 +113,8 @@ is injected at build time. See [deployment-guide.md](./deployment-guide.md).
 
 ## Testing Strategy
 
-Vitest + jsdom with Chai assertions and `sinon` for stubs. `globals: true`.
+Vitest (default Node environment, `globals: true`) with Chai assertions and Vitest's
+`vi` for stubs. Rendering components in tests needs a DOM environment configured first.
 Coverage is currently minimal (`src/api/PopularApi.test.ts`); the DI + interface
 design makes API clients and presentational pages the natural test targets.
 
@@ -125,7 +126,3 @@ design makes API clients and presentational pages the natural test targets.
   worker is served from `/play-port/mockServiceWorker.js`.
 - **Single manual chunk** (`manualChunks: () => 'main'`) — the build intentionally
   emits one JS chunk.
-
----
-
-_Generated using BMAD Method `document-project` workflow_

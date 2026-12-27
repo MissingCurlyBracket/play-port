@@ -41,7 +41,7 @@ Common per-handler shape:
 2. Read path params (`movieId`/`seriesId`) and query params (`name`, `region`, `providers`).
 3. Validate required params → `400` with `{ error }` if missing.
 4. `fetch` the upstream TMDB endpoint with `Authorization: Bearer <token>`.
-5. Propagate a non-OK upstream status, or map the payload to a compact DTO.
+5. Propagate a non-OK upstream status (`getPopular*` return `500` instead), or map the payload to a compact DTO.
 6. Return `200` with JSON; catch-all → `500 { error: 'Internal server error' }`.
 
 All responses carry permissive CORS headers (`Access-Control-Allow-Origin: *`).
@@ -122,7 +122,3 @@ handlers mirror these contracts for integration-level confidence.
   auth or write endpoints are ever added.
 - **Adding an endpoint = two edits:** export a handler in `handler.ts` **and** add
   the function + `httpApi` event in `serverless.yml` (plus an MSW mock for dev).
-
----
-
-_Generated using BMAD Method `document-project` workflow_
