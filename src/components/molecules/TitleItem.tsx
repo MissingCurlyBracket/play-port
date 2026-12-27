@@ -131,7 +131,7 @@ export default function TitleItem({
               {title.release_date && (
                 <BaseTypography
                   variant="body2"
-                  color="text.secondary"
+                  color="textSecondary"
                   sx={{ minWidth: 'fit-content' }}
                 >
                   {title.release_date}
@@ -141,7 +141,7 @@ export default function TitleItem({
           </BaseBox>
           <BaseTypography
             variant="body2"
-            color="text.secondary"
+            color="textSecondary"
             sx={{
               display: '-webkit-box',
               WebkitLineClamp: 3,

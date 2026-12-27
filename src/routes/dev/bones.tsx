@@ -23,7 +23,7 @@ const fixtureProvider = {
   name: 'Streaming Service',
 };
 
-export function BonesCaptureRoute() {
+function BonesCaptureRoute() {
   return (
     <BaseBox
       sx={{

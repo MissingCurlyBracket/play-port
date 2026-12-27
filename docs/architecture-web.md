@@ -18,15 +18,15 @@ preferences live in cookies.
 
 | Category | Technology | Version | Justification |
 |---|---|---|---|
-| Language | TypeScript | ~5.9 | Type safety shared with backend DTOs |
-| UI runtime | React | 19.1 | Component model, concurrent features |
-| Build/dev | Vite | 7.3 | Fast HMR; static output for Pages |
-| Routing | TanStack Router | 1.130 | Type-safe file routing + loaders + context DI |
-| Server state | TanStack React Query | 5.84 | Caching, prefetch, request dedupe |
-| Components | MUI | 7.3 | Accessible primitives; theming |
-| Styling | Tailwind CSS | 4.1 | Utility classes alongside MUI `sx` |
-| Dev mocks | MSW | 2.10 | Run SPA with no live backend |
-| Skeletons | boneyard-js | 1.8 | Content-shaped loading placeholders |
+| Language | TypeScript | ~7.1 | Type safety shared with backend DTOs |
+| UI runtime | React | 19.3 | Component model, concurrent features |
+| Build/dev | Vite | 8.4 | Fast HMR; static output for Pages |
+| Routing | TanStack Router | 1.171 | Type-safe file routing + loaders + context DI |
+| Server state | TanStack React Query | 5.108 | Caching, prefetch, request dedupe |
+| Components | MUI | 9.6 | Accessible primitives; theming |
+| Styling | Tailwind CSS | 4.3 | Utility classes alongside MUI `sx` |
+| Dev mocks | MSW | 3.0 | Run SPA with no live backend |
+| Skeletons | boneyard-js | 1.10 | Content-shaped loading placeholders |
 
 ## Architecture Pattern
 

@@ -24,7 +24,7 @@ This project consists of 2 parts:
 
 - **Type:** web (React SPA)
 - **Location:** `src/`
-- **Tech Stack:** React 19, TypeScript, Vite 7, TanStack Router + Query, MUI 7, Tailwind CSS 4
+- **Tech Stack:** React 19, TypeScript, Vite 8, TanStack Router + Query, MUI 9, Tailwind CSS 4
 - **Entry Point:** `src/main.tsx`
 
 ### Serverless API (backend)

@@ -351,7 +351,7 @@ export default function MainPage({
         ) : (
           debouncedSearch && (
             <BaseBox sx={{ textAlign: 'center', py: 4 }}>
-              <BaseTypography variant="h6" color="text.secondary">
+              <BaseTypography variant="h6" color="textSecondary">
                 No results found for "{searchTerm}"
               </BaseTypography>
             </BaseBox>

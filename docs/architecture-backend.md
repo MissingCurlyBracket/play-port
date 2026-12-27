@@ -23,8 +23,8 @@ no database and no shared runtime state.
 | Infrastructure | AWS CDK | 2 | Typed stack definition + deploy |
 | Compute | AWS Lambda | — | Pay-per-request, zero idle cost |
 | Gateway | API Gateway HTTP API | — | `httpApi` events, all `GET` |
-| Bundler | esbuild | 0.27 | Fast bundle (`bundle: true`, via `NodejsFunction`, sourcemaps) |
-| Language | TypeScript | ~5.9 | Typed upstream contracts |
+| Bundler | esbuild | 0.28 | Fast bundle (`bundle: true`, via `NodejsFunction`, sourcemaps) |
+| Language | TypeScript | ~7.1 | Typed upstream contracts |
 | Local dev | `functions/localServer.ts` | — | Serve the same routes and handlers locally |
 | Region | eu-central-1 | — | Configured in `infra/app.ts` |
 

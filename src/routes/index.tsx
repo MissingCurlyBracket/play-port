@@ -25,7 +25,7 @@ export const Route = createFileRoute('/')({
   },
 });
 
-export function Index() {
+function Index() {
   const { searchApi, regionApi, providerApi, trendingApi, popularApi } =
     Route.useRouteContext();
   const [error, setError] = useState<Error | null>(null);

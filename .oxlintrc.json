@@ -1,8 +1,14 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "react"],
-  "categories": { "correctness": "error" },
-  "env": { "builtin": true, "browser": true, "node": true },
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "builtin": true,
+    "browser": true,
+    "node": true
+  },
   "ignorePatterns": ["dist", "public", "cdk.out", "src/routeTree.gen.ts"],
   "rules": {
     "no-array-constructor": "error",
@@ -28,10 +34,21 @@
     "react/incompatible-library": "warn",
     "react/only-export-components": [
       "warn",
-      { "allowConstantExport": true, "allowExportNames": ["Route"] }
+      {
+        "allowConstantExport": true,
+        "allowExportNames": ["Route"]
+      }
     ],
     "react/rules-of-hooks": "error",
     "react/set-state-in-effect": "warn",
     "react/unsupported-syntax": "warn"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/routes/**"],
+      "rules": {
+        "react/only-export-components": "off"
+      }
+    }
+  ]
 }
