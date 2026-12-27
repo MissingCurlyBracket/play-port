@@ -35,7 +35,7 @@ export const Route = createFileRoute('/title/$type/$id')({
   },
 });
 
-export function TitleComponent() {
+function TitleComponent() {
   const { id, type } = Route.useParams();
   const { titleApi } = Route.useRouteContext();
   const region = getRegionFromCookie();

@@ -155,17 +155,17 @@ Pinned; verified current at authoring (2026-07-09). The code owns exact ranges o
 
 | Name | Version |
 | --- | --- |
-| React / react-dom | ^19.1.0 |
-| TypeScript | ^5.9.3 |
-| Vite | ^7.3.1 |
-| @tanstack/react-router | ^1.130.12 |
-| @tanstack/react-query | ^5.84.1 |
-| @mui/material | ^7.3.1 |
+| React / react-dom | ^19.3.1 |
+| TypeScript | ^7.1.2 |
+| Vite | ^8.4.4 |
+| @tanstack/react-router | ^1.171.0 |
+| @tanstack/react-query | ^5.108.9 |
+| @mui/material | ^9.6.0 |
 | tailwindcss (dormant — MUI `sx` is the styling convention) | ^4.1.11 |
-| msw | ^2.10.4 |
+| msw | ^3.0.12 |
 | AWS CDK | ^2 |
 | Lambda runtime | nodejs24.x |
-| vitest | ^4.1.0 |
+| vitest | ^5.1.2 |
 | @aws-sdk/client-dynamodb *(new)* | 3.1082.0 |
 | @aws-sdk/lib-dynamodb *(new)* | 3.1082.0 |
 | @aws-sdk/client-sesv2 *(new)* | 3.1082.0 |

@@ -35,7 +35,7 @@ This project consists of 2 distinct parts:
 - **Type:** web
 - **Location:** `src/`
 - **Purpose:** The user-facing single-page application — search, preferences, title detail, suggestions.
-- **Tech Stack:** React 19, TypeScript, Vite 7, TanStack Router, TanStack React Query, MUI 7, Tailwind CSS 4, MSW (dev mocks), boneyard-js (skeletons)
+- **Tech Stack:** React 19, TypeScript, Vite 8, TanStack Router, TanStack React Query, MUI 9, Tailwind CSS 4, MSW (dev mocks), boneyard-js (skeletons)
 
 ### Serverless API
 
@@ -59,28 +59,28 @@ on the client and forwarded as query-string parameters. See
 
 | Category | Technology | Version | Notes |
 |---|---|---|---|
-| Language | TypeScript | ~5.9 | Strict typing across app + functions |
-| UI library | React | 19.1 | Function components + hooks |
-| Build tool | Vite | 7.3 | `base: '/play-port/'`, single manual chunk |
-| Routing | TanStack Router | 1.130 | File-based routes, hash history, code-splitting |
-| Server state | TanStack React Query | 5.84 | Route loaders prefetch; components `useQuery` |
-| Component UI | MUI (Material UI) | 7.3 | Dark theme, wrapped as Base* atoms |
-| Styling | Tailwind CSS | 4.1 | Via `@tailwindcss/vite` |
-| Fonts | @fontsource/roboto | 5.2 | Self-hosted Roboto weights |
-| Mock server | MSW | 2.10 | Dev-only request interception |
-| Skeletons | boneyard-js | 1.8 | Captured "bone" shapes for loaders |
-| Debounce | use-debounce | 10.0 | Search input debouncing |
-| Tests | Vitest + Chai | 4.1 / 6.2 | `globals: true`, Node environment |
+| Language | TypeScript | ~7.1 | Strict typing across app + functions |
+| UI library | React | 19.3 | Function components + hooks |
+| Build tool | Vite | 8.4 | `base: '/play-port/'`, single manual chunk |
+| Routing | TanStack Router | 1.171 | File-based routes, hash history, code-splitting |
+| Server state | TanStack React Query | 5.108 | Route loaders prefetch; components `useQuery` |
+| Component UI | MUI (Material UI) | 9.6 | Dark theme, wrapped as Base* atoms |
+| Styling | Tailwind CSS | 4.3 | Via `@tailwindcss/vite` |
+| Fonts | @fontsource/roboto | 5.3 | Self-hosted Roboto weights |
+| Mock server | MSW | 3.0 | Dev-only request interception |
+| Skeletons | boneyard-js | 1.10 | Captured "bone" shapes for loaders |
+| Debounce | use-debounce | 10.1 | Search input debouncing |
+| Tests | Vitest + Chai | 5.1 / 6.3 | `globals: true`, Node environment |
 
 ### Serverless API Stack
 
 | Category | Technology | Version | Notes |
 |---|---|---|---|
-| Language | TypeScript | ~5.9 | Compiled per `functions/tsconfig.json` |
+| Language | TypeScript | ~7.1 | Compiled per `functions/tsconfig.json` |
 | Runtime | Node.js | 24.x | AWS Lambda |
 | Infrastructure | AWS CDK | 2 | `infra/` |
 | Local dev | `functions/localServer.ts` | — | `npm run dev:api` |
-| Bundler | esbuild | 0.27 | `bundle: true`, via `NodejsFunction`, sourcemaps |
+| Bundler | esbuild | 0.28 | `bundle: true`, via `NodejsFunction`, sourcemaps |
 | HTTP | API Gateway HTTP API | — | `httpApi` events, all `GET` |
 | Region | AWS eu-central-1 | — | Set in `infra/app.ts` |
 | Data types | @types/aws-lambda | 8.10 | `APIGatewayProxyEvent` typings |

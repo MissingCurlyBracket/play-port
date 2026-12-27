@@ -302,10 +302,10 @@ export default function TitlePage({
               border: '1px solid rgba(169, 148, 222, 0.12)',
             }}
           >
-            <BaseTypography variant="h6" color="text.secondary" sx={{ mb: 1 }}>
+            <BaseTypography variant="h6" color="textSecondary" sx={{ mb: 1 }}>
               No streaming options found
             </BaseTypography>
-            <BaseTypography variant="body2" color="text.secondary">
+            <BaseTypography variant="body2" color="textSecondary">
               Try adjusting your region or provider preferences from the home
               page.
             </BaseTypography>

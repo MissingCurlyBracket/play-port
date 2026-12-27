@@ -108,7 +108,7 @@ export default function SourceItem({
               />
             )}
             {nrOfSeasons && (
-              <BaseTypography variant="caption" color="text.secondary">
+              <BaseTypography variant="caption" color="textSecondary">
                 {nrOfSeasons} Season{nrOfSeasons === 1 ? '' : 's'}
               </BaseTypography>
             )}
