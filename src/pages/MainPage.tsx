@@ -1,10 +1,8 @@
 import { type ReactElement, useEffect, useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
 import SkeletonCard from '../components/atoms/SkeletonCard.tsx';
 import type { SearchResult } from '../api/SearchApi.ts';
 import type { Provider } from '../api/TitleApi.ts';
 import type { Region } from '../api/RegionApi.ts';
-import type { PopularTitle } from '../api/PopularApi.ts';
 import { useDebounce } from 'use-debounce';
 import SettingsIcon from '@mui/icons-material/Settings';
 import CloseIcon from '@mui/icons-material/Close';
@@ -18,19 +16,11 @@ import SearchBar from '../components/molecules/SearchBar.tsx';
 import SuggestionButtons from '../components/molecules/SuggestionButtons.tsx';
 import PreferencesDialog from '../components/organisms/PreferencesDialog.tsx';
 import MainPageTemplate from '../components/templates/MainPageTemplate.tsx';
-import {
-  getProvidersFromCookie,
-  getRegionFromCookie,
-} from '../utils/cookies.ts';
+import { getProvidersFromCookie } from '../utils/cookies.ts';
 
 interface MainPageProps {
   searchFn: (title: string) => Promise<SearchResult[]>;
   getProviders: (params: { region: string }) => Promise<Provider[]>;
-  getPopular: (params: {
-    type: 'movie' | 'tv';
-    region?: string;
-    providers?: string;
-  }) => Promise<PopularTitle[]>;
   regions: Region[];
   regionsLoading?: boolean;
   error: Error | null;
@@ -40,23 +30,17 @@ interface MainPageProps {
 export default function MainPage({
   searchFn,
   getProviders,
-  getPopular,
   regions,
   regionsLoading,
   error,
   backdropUrl,
 }: Readonly<MainPageProps>): ReactElement {
-  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [debouncedSearch] = useDebounce(searchTerm, 400);
   const [selectedRegion, setSelectedRegion] = useState<Region | null>(null);
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [suggestLoading, setSuggestLoading] = useState<'movie' | 'tv' | null>(
-    null,
-  );
-  const [suggestError, setSuggestError] = useState<Error | null>(null);
   const [hasSelectedProviders, setHasSelectedProviders] = useState<boolean>(
     () => {
       const p = getProvidersFromCookie();
@@ -169,35 +153,6 @@ export default function MainPage({
     setIsModalOpen(false);
   };
 
-  const handleSuggest = async (type: 'movie' | 'tv') => {
-    setSuggestError(null);
-    setSuggestLoading(type);
-    try {
-      const region = getRegionFromCookie();
-      const providers = getProvidersFromCookie();
-      const results = await getPopular({ type, region, providers });
-      const top10 = results.slice(0, 10);
-      const pool = top10.length > 0 ? top10 : results;
-      if (pool.length === 0) {
-        setSuggestError(
-          new Error(
-            `No popular ${type === 'movie' ? 'movies' : 'TV shows'} available on your services right now. Try different providers.`,
-          ),
-        );
-        return;
-      }
-      const picked = pool[Math.floor(Math.random() * pool.length)];
-      navigate({
-        to: '/title/$type/$id',
-        params: { type, id: String(picked.id) },
-      });
-    } catch (e) {
-      setSuggestError(e as Error);
-    } finally {
-      setSuggestLoading(null);
-    }
-  };
-
   useEffect(() => {
     if (!debouncedSearch.trim()) {
       setSearchResults([]);
@@ -280,13 +235,7 @@ export default function MainPage({
           </BaseButton>
         </BaseTooltip>
       }
-      suggestionButtons={
-        <SuggestionButtons
-          onSuggest={handleSuggest}
-          loadingType={suggestLoading}
-          hasPreferences={hasPreferences}
-        />
-      }
+      suggestionButtons={<SuggestionButtons hasPreferences={hasPreferences} />}
       searchBar={
         <SearchBar
           value={searchTerm}
@@ -358,7 +307,7 @@ export default function MainPage({
           )
         )
       }
-      error={suggestError ?? error}
+      error={error}
     />
   );
 }

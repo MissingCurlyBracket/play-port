@@ -10,7 +10,7 @@ play-port answers one question: "Where can I watch this?" A user searches for a
 movie or TV show, and the app lists the streaming providers that carry it in the
 user's region, optionally filtered to the services the user actually subscribes
 to. The home screen also surfaces trending backdrops and "suggest me something"
-buttons that pick a random popular title available on the user's services.
+buttons that open a picker for titles on the user's services.
 
 The product is deliberately backend-light: there is no database and no user
 accounts. Preferences (region + provider IDs) live in browser cookies, and all
@@ -90,7 +90,7 @@ on the client and forwarded as query-string parameters. See
 - **Search** — multi-search across TMDB movies + TV, debounced input.
 - **Per-title providers** — flatrate providers for a title, optionally scoped to a region and the user's subscribed provider IDs.
 - **Preferences** — region + provider selection stored in cookies (1-year max-age), surfaced through a preferences dialog.
-- **Suggestions** — "suggest a movie / TV show" picks a random popular title that is available on the user's services.
+- **Suggestions** — "suggest a movie / TV show" opens the `/tonight` picker: three titles at a time on the user's subscriptions, filtered by genre, TMDB rating and length.
 - **Title detail page** — backdrop hero, expandable overview, IMDb rating/genre/director/cast, and clickable provider tiles.
 - **Trending backdrop** — home hero uses a random trending movie backdrop.
 

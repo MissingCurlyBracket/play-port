@@ -43,7 +43,7 @@ reason the backend exists.
   | `RegionApi` | `/regions` |
   | `ProviderApi` | `/providers?region=` |
   | `TrendingApi` | `/trending` |
-  | `PopularApi` | `/popular/{type}?region=&providers=` |
+  | `DiscoverApi` | `/discover/{type}?page=&genre=&rating=&runtime=&region=&providers=` |
 
 ### backend → TMDB / OMDb (HTTPS)
 
@@ -59,7 +59,7 @@ User preferences are owned by the client and flow to the backend as params:
 2. `MainPage.handleSaveSettings` writes `region=<code>` and
    `providers=<id,id,...>` cookies (`max-age=31536000`).
 3. `src/utils/cookies.ts` reads them; route loaders/components pass `region` and
-   `providers` into `TitleApi.getProviders` and `PopularApi.getPopular`.
+   `providers` into `TitleApi.getProviders` and `DiscoverApi.discover`.
 4. The backend filters upstream results by those params.
 
 No preference data ever reaches a server datastore — there isn't one.
@@ -80,7 +80,7 @@ input.
 
 In `import.meta.env.DEV`, `src/main.tsx` starts an MSW service worker
 (`/play-port/mockServiceWorker.js`) **before** rendering. `src/mocks/handler.ts`
-intercepts every backend path (`*/search`, `*/trending`, `*/popular/:type`,
+intercepts every backend path (`*/search`, `*/trending`, `*/discover/:type`,
 `*/{movie,tv}/:id`, `*/{movie,tv}/:id/providers`, `*/regions`, `*/providers`) and
 returns fixtures — so the SPA runs with **no backend and no TMDB token**. The
 search and provider mocks add a 2s delay to exercise skeleton loaders. Unhandled

@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as TonightRouteImport } from './routes/tonight'
 import { Route as DevBonesRouteImport } from './routes/dev/bones'
 import { Route as TitleTypeIdRouteImport } from './routes/title/$type/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TonightRoute = TonightRouteImport.update({
+  id: '/tonight',
+  path: '/tonight',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevBonesRoute = DevBonesRouteImport.update({
@@ -31,30 +37,34 @@ const TitleTypeIdRoute = TitleTypeIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/tonight': typeof TonightRoute
   '/dev/bones': typeof DevBonesRoute
   '/title/$type/$id': typeof TitleTypeIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/tonight': typeof TonightRoute
   '/dev/bones': typeof DevBonesRoute
   '/title/$type/$id': typeof TitleTypeIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/tonight': typeof TonightRoute
   '/dev/bones': typeof DevBonesRoute
   '/title/$type/$id': typeof TitleTypeIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dev/bones' | '/title/$type/$id'
+  fullPaths: '/' | '/tonight' | '/dev/bones' | '/title/$type/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dev/bones' | '/title/$type/$id'
-  id: '__root__' | '/' | '/dev/bones' | '/title/$type/$id'
+  to: '/' | '/tonight' | '/dev/bones' | '/title/$type/$id'
+  id: '__root__' | '/' | '/tonight' | '/dev/bones' | '/title/$type/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  TonightRoute: typeof TonightRoute
   DevBonesRoute: typeof DevBonesRoute
   TitleTypeIdRoute: typeof TitleTypeIdRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tonight': {
+      id: '/tonight'
+      path: '/tonight'
+      fullPath: '/tonight'
+      preLoaderRoute: typeof TonightRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/bones': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  TonightRoute: TonightRoute,
   DevBonesRoute: DevBonesRoute,
   TitleTypeIdRoute: TitleTypeIdRoute,
 }

@@ -35,12 +35,12 @@ dependency-injected services.**
 
 - **Composition root:** `src/main.tsx` builds a `QueryClient` and one instance of
   each API client (`SearchApi`, `TitleApi`, `RegionApi`, `ProviderApi`,
-  `TrendingApi`, `PopularApi`), then passes them into the router's `context`.
+  `TrendingApi`, `DiscoverApi`), then passes them into the router's `context`.
   This is the single dependency-injection seam.
 - **Routes = containers:** each file route (`src/routes/`) pulls services from
   `Route.useRouteContext()`, prefetches data in a `loader`, runs `useQuery` /
   `useMutation`, and hands plain data + callbacks to a page.
-- **Pages = presentational:** `MainPage` / `TitlePage` take data and functions as
+- **Pages = presentational:** `MainPage` / `TitlePage` / `TonightPage` take data and functions as
   props and own only view-local UI state (search term, modal state, overview
   expand/clamp). They never import API clients directly, which keeps them easy to
   render in isolation and test.
@@ -55,6 +55,7 @@ GitHub Pages can't do SPA path rewrites. `autoCodeSplitting` is on. Routes:
 | Path | File | Responsibility |
 |---|---|---|
 | `/` | `routes/index.tsx` | Home: prefetch regions + trending; search mutation; render `MainPage` |
+| `/tonight` | `routes/tonight.tsx` | Picker: filters live in the URL search params; pages of shuffled titles shown three at a time; render `TonightPage` |
 | `/title/$type/$id` | `routes/title/$type/$id.tsx` | Prefetch title details + providers (region/providers from cookies); render `TitlePage` |
 | `/dev/bones` | `routes/dev/bones.tsx` | Dev-only surface for capturing boneyard skeleton shapes |
 | (root) | `routes/__root.tsx` | Layout: floating back button on non-home routes, `<Outlet/>`, router devtools |
@@ -64,7 +65,9 @@ GitHub Pages can't do SPA path rewrites. `autoCodeSplitting` is on. Routes:
 ## Data / State Architecture
 
 - **Server state:** TanStack React Query. Query keys in use: `['regions']`,
-  `['trending']`, `['title', type, id]`, `['providers', type, id, region, providers]`;
+  `['trending']`, `['title', type, id]`, `['providers', type, id, region, providers]`,
+  `['discover', filters, region, providers]` (infinite) and its `['discover-batch', …]`
+  position, kept in the cache so going back from a title restores it;
   search uses a mutation keyed `['search']`. Route `loader`s call
   `queryClient.prefetchQuery` so components render with warm caches.
 - **Client/UI state:** local `useState` in pages (search input with `use-debounce`
@@ -72,7 +75,7 @@ GitHub Pages can't do SPA path rewrites. `autoCodeSplitting` is on. Routes:
 - **Persistent preferences:** region code and comma-joined provider IDs stored in
   cookies (`max-age=31536000`). Read via `src/utils/cookies.ts`; written in
   `MainPage.handleSaveSettings`. Preferences are forwarded to the backend as
-  `region` / `providers` query params for provider and popular lookups.
+  `region` / `providers` query params for provider and discover lookups.
 
 ## API Design (client side)
 
@@ -87,8 +90,8 @@ doubles) and reads the base URL from `import.meta.env.VITE_API_BASE_URL`.
 See [component-inventory-web.md](./component-inventory-web.md) for the full
 catalog. Highlights: `Base*` atoms centralize MUI usage; `SearchBar`,
 `TitleItem`, `SourceItem`, `RegionSelect`, `ProviderSelect`, `SuggestionButtons`,
-`BackdropHero` are the key molecules; `PreferencesDialog` is the sole organism;
-`MainPageTemplate` is the page layout.
+`BackdropHero` are the key molecules; `PreferencesDialog` and `TonightFilterBar` are the organisms;
+`MainPageTemplate` and `ListPageTemplate` are the page layouts.
 
 ## Theming
 
@@ -115,7 +118,7 @@ is injected at build time. See [deployment-guide.md](./deployment-guide.md).
 
 Vitest (default Node environment, `globals: true`) with Chai assertions and Vitest's
 `vi` for stubs. Rendering components in tests needs a DOM environment configured first.
-Coverage is currently minimal (`src/api/PopularApi.test.ts`); the DI + interface
+Covered so far: `DiscoverApi` and the picker helpers in `src/helpers/`. The DI + interface
 design makes API clients and presentational pages the natural test targets.
 
 ## Notable Constraints & Gotchas

@@ -10,11 +10,13 @@ import BaseChip from '../atoms/BaseChip';
 
 interface TitleItemProps {
   title: SearchResult;
+  rating?: number;
   interactive?: boolean;
 }
 
 export default function TitleItem({
   title,
+  rating,
   interactive = true,
 }: Readonly<TitleItemProps>): ReactElement {
   const navigate = useNavigate();
@@ -139,6 +141,11 @@ export default function TitleItem({
               )}
             </BaseBox>
           </BaseBox>
+          {Boolean(rating) && (
+            <BaseTypography variant="body2" color="primary.light">
+              TMDB {rating}
+            </BaseTypography>
+          )}
           <BaseTypography
             variant="body2"
             color="textSecondary"

@@ -24,6 +24,9 @@ play-port/
 │   └── main.yml                # CI/CD: deploy API + GitHub Pages on push to master
 ├── functions/                  # Part: backend (AWS Lambda)
 │   ├── handler.ts              # All Lambda handlers (one export per endpoint)
+│   ├── discover.ts             # Discover handlers, re-exported by handler.ts
+│   ├── titleSummary.ts         # TMDB title → client-ready summary
+│   ├── tmdb.ts / http.ts       # Shared TMDB access and responses
 │   ├── routes.ts               # Path → handler map, shared by CDK and the local server
 │   ├── local.ts                # Entry point for npm run dev:api
 │   ├── localServer.ts          # Local HTTP server for the handlers
@@ -34,8 +37,8 @@ play-port/
 │   └── remap-bones.mjs         # Post-processes captured boneyard skeleton shapes
 ├── src/                        # Part: web (React SPA)
 │   ├── api/                    # Class-based HTTP clients for the backend
-│   │   ├── PopularApi.ts
-│   │   ├── PopularApi.test.ts
+│   │   ├── DiscoverApi.ts
+│   │   ├── DiscoverApi.test.ts
 │   │   ├── ProviderApi.ts
 │   │   ├── RegionApi.ts
 │   │   ├── SearchApi.ts
@@ -46,17 +49,18 @@ play-port/
 │   │   ├── source-item.bones.json
 │   │   └── title-item.bones.json
 │   ├── components/             # Atomic-design component library
-│   │   ├── atoms/              # 13 MUI wrappers (Base*) + 2 loaders
-│   │   ├── molecules/          # 7 composed widgets (SearchBar, TitleItem, …)
-│   │   ├── organisms/          # PreferencesDialog
-│   │   └── templates/          # MainPageTemplate (page layout)
+│   │   ├── atoms/              # MUI wrappers (Base*), loaders, LinkButton, PlainList
+│   │   ├── molecules/          # Composed widgets (SearchBar, TitleItem, …)
+│   │   ├── organisms/          # PreferencesDialog, TonightFilterBar
+│   │   └── templates/          # MainPageTemplate, ListPageTemplate (page layouts)
 │   ├── helpers/                # Pure functions (convertType, getImdbUrl, getProviderUrl)
 │   ├── mocks/                  # MSW browser worker + request handlers (dev only)
-│   ├── pages/                  # MainPage, TitlePage (presentational)
+│   ├── pages/                  # MainPage, TitlePage, TonightPage (presentational)
 │   ├── routes/                 # TanStack Router file-based routes
 │   │   ├── __root.tsx          # Root layout (back button, Outlet, devtools)
 │   │   ├── index.tsx           # '/' — home (search, suggestions, preferences)
 │   │   ├── dev/bones.tsx       # '/dev/bones' — boneyard capture surface
+│   │   ├── tonight.tsx         # '/tonight' — what-to-watch picker
 │   │   └── title/$type/$id.tsx # '/title/{movie|tv}/{id}' — title detail
 │   ├── utils/cookies.ts        # region/providers cookie readers
 │   ├── index.css               # Tailwind entry + globals
@@ -83,13 +87,13 @@ play-port/
 ### `src/api/`
 
 **Purpose:** Typed HTTP boundary between the SPA and the backend.
-**Contains:** Six client classes (`SearchApi`, `TitleApi`, `ProviderApi`, `RegionApi`, `TrendingApi`, `PopularApi`), each with an exported interface + response type. `PopularApi.test.ts` is the only frontend unit test.
+**Contains:** Six client classes (`SearchApi`, `TitleApi`, `ProviderApi`, `RegionApi`, `TrendingApi`, `DiscoverApi`), each with an exported interface + response type.
 **Integration:** Every client reads `import.meta.env.VITE_API_BASE_URL` and `fetch`es the backend. This is the single place the frontend touches the network.
 
 ### `src/components/`
 
 **Purpose:** Atomic-design UI library.
-**Contains:** `atoms/` (13 `Base*` MUI wrappers + `LoadingSpinner`/`SkeletonCard`), `molecules/` (7 composed pieces), `organisms/` (`PreferencesDialog`), `templates/` (`MainPageTemplate`).
+**Contains:** `atoms/` (13 `Base*` MUI wrappers + `LoadingSpinner`/`SkeletonCard`), `molecules/` (composed pieces), `organisms/` (`PreferencesDialog`, `TonightFilterBar`), `templates/` (`MainPageTemplate`, `ListPageTemplate`).
 
 ### `src/routes/`
 
@@ -168,7 +172,7 @@ play-port/
 ### Tests
 
 - **Pattern:** `{src,functions}/**/*.test.ts`
-- **Purpose:** Vitest unit tests (currently `PopularApi.test.ts` and `localServer.test.ts`).
+- **Purpose:** Vitest unit tests for API clients, helpers and handlers.
 
 ## Asset Locations
 

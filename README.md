@@ -12,7 +12,8 @@ Live: https://missingcurlybracket.github.io/play-port/
 - See per-title subscription streaming providers (flatrate only, not rent or buy)
 - Filter results by region
 - Remember the user's region and preferred providers in browser cookies
-- Trending and popular suggestions on the home screen
+- "What should I watch tonight?" picker (`/tonight`): three titles at a time on
+  your subscriptions, filtered by genre, TMDB rating and length
 
 ## Architecture
 
@@ -26,7 +27,7 @@ Live: https://missingcurlybracket.github.io/play-port/
 - Atomic component layout under `src/components/`: `atoms/`, `molecules/`,
   `organisms/`, `templates/`
 - Class-based API clients in `src/api/` (`SearchApi`, `TitleApi`, `RegionApi`,
-  `ProviderApi`, `TrendingApi`, `PopularApi`) injected through router context
+  `ProviderApi`, `TrendingApi`, `DiscoverApi`) injected through router context
 - [MSW](https://mswjs.io/) handlers in `src/mocks/` mock the backend in dev mode
   (the `/search` and provider endpoints add a 2 s delay so skeleton loaders are
   visible while developing)
@@ -38,11 +39,12 @@ Live: https://missingcurlybracket.github.io/play-port/
 
 - AWS Lambda functions behind an HTTP API, defined with AWS CDK in `infra/`
   and bundled with esbuild. Routes live in `functions/routes.ts`
-- `functions/handler.ts` exports every handler — all of them proxy TMDB API v3
+- `functions/handler.ts` exports every handler (`functions/discover.ts` holds the
+  discover ones) — all of them proxy TMDB API v3
   (title-detail endpoints also enrich with IMDb data from OMDb)
 - Endpoints: `/search`, `/movie/{movieId}/providers`, `/tv/{seriesId}/providers`,
   `/regions`, `/providers`, `/trending`, `/movie/{movieId}`, `/tv/{seriesId}`,
-  `/popular/movie`, `/popular/tv`
+  `/discover/movie`, `/discover/tv`
 - Node.js 24.x, deployed to `eu-central-1`
 
 ## Getting started

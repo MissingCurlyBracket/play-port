@@ -4,7 +4,7 @@ const SKELETON_DEMO_DELAY_MS = 2000;
 import type { SearchResult } from '../api/SearchApi.ts';
 import type { Provider, TitleDetails } from '../api/TitleApi.ts';
 import type { TrendingMovie } from '../api/TrendingApi.ts';
-import type { PopularTitle } from '../api/PopularApi.ts';
+import type { DiscoverPage } from '../api/DiscoverApi.ts';
 
 const mockSearchResults: SearchResult[] = [
   {
@@ -108,17 +108,26 @@ export const handlers = [
     return HttpResponse.json(mockTrending);
   }),
 
-  http.get('*/popular/:type', ({ request, params }) => {
+  http.get('*/discover/:type', ({ request, params }) => {
     console.log('MSW intercepted: ', request.url);
     const type = params.type as 'movie' | 'tv';
-    const mockPopular: PopularTitle[] = Array.from({ length: 10 }, (_, i) => ({
-      id: 120982 + i,
-      title: `Mock Popular ${type === 'movie' ? 'Movie' : 'Show'} ${i + 1}`,
-      media_type: type,
-      poster_url: `https://placehold.co/500x750/1a1430/c9beec?text=Popular+${i + 1}`,
-      backdrop_url: `https://placehold.co/1280x720/0f0a1f/8c72d0?text=Popular+${i + 1}`,
-    }));
-    return HttpResponse.json(mockPopular);
+    const page = Number(new URL(request.url).searchParams.get('page'));
+    const mockPage: DiscoverPage = {
+      titles: Array.from({ length: 20 }, (_, i) => {
+        const number = (page - 1) * 20 + i + 1;
+        return {
+          id: 120981 + number,
+          title: `Mock ${type === 'movie' ? 'Movie' : 'Show'} ${number}`,
+          overview: 'A mock title that matches your filters.',
+          release_date: '2024',
+          media_type: type,
+          poster_url: `https://placehold.co/500x750/1a1430/c9beec?text=Pick+${number}`,
+          rating: 7.5,
+        };
+      }),
+      next_page: page < 2 ? page + 1 : null,
+    };
+    return HttpResponse.json(mockPage);
   }),
 
   http.get('*/movie/:id/providers', async ({ request }) => {

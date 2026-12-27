@@ -7,8 +7,8 @@ export const routes = [
   { path: '/trending', handler: 'getTrending' },
   { path: '/movie/{movieId}', handler: 'getMovieDetails' },
   { path: '/tv/{seriesId}', handler: 'getTvDetails' },
-  { path: '/popular/movie', handler: 'getPopularMovies' },
-  { path: '/popular/tv', handler: 'getPopularTvShows' },
+  { path: '/discover/movie', handler: 'discoverMovies' },
+  { path: '/discover/tv', handler: 'discoverTvShows' },
 ] as const satisfies readonly {
   path: string;
   handler: keyof typeof import('./handler.ts');

@@ -28,41 +28,47 @@ place to standardize styling/props.
 | `BaseTextField` | MUI `TextField` — search input base |
 | `BaseTooltip` | MUI `Tooltip` — e.g. "set your preferences" hint |
 | `BaseTypography` | MUI `Typography` |
+| `LinkButton` | MUI `Button` that navigates with a router link |
+| `PlainList` | Unstyled `ul` laid out as a grid |
 | `LoadingSpinner` | Spinner atom |
 | `SkeletonCard` | boneyard-js skeleton wrapper (renders bone shapes while `loading`) |
 
-## Molecules — `src/components/molecules/` (7)
+## Molecules — `src/components/molecules/` (8)
 
 | Component | Purpose |
 |---|---|
+| `FilterSelect` | Native select with an "any" option, used by the picker filters |
 | `BackdropHero` | Full-bleed backdrop image with gradient/blur; used by both the home layout and the title page hero |
 | `SearchBar` | Search input (wraps `BaseTextField`); debouncing happens in `MainPage`; controlled `value`/`onChange`, loading state |
 | `TitleItem` | A single search result row (poster, title, year, overview); links to the title page; supports skeleton/`interactive={false}` mode |
 | `SourceItem` | A streaming-provider tile (logo, name, link out); used on the title page's "Available on" grid |
 | `RegionSelect` | Region picker (autocomplete over `Region[]`) |
 | `ProviderSelect` | Multi-select of providers for the chosen region |
-| `SuggestionButtons` | "Suggest a movie / TV show" buttons; disabled only while a suggestion loads; shows a hint when preferences are not set; per-type loading state |
+| `SuggestionButtons` | "Suggest a movie / TV show" links to the `/tonight` picker; shows a hint when preferences are not set |
 
-## Organisms — `src/components/organisms/` (1)
+## Organisms — `src/components/organisms/` (2)
 
 | Component | Purpose |
 |---|---|
 | `PreferencesDialog` | Modal combining `RegionSelect` + `ProviderSelect`; lets the user pick a region and subscribed providers, then save (persisted to cookies by `MainPage`) |
+| `TonightFilterBar` | Movie/TV toggle plus genre, rating and (movies only) length filters |
 
-## Templates — `src/components/templates/` (1)
+## Templates — `src/components/templates/` (2)
 
 | Component | Purpose |
 |---|---|
 | `MainPageTemplate` | Home-page layout: fixed full-screen `BackdropHero`, header slot (preferences button), hero copy, suggestion buttons, search bar, results/error region, and the preferences dialog. Pure layout — all content passed as props. |
+| `ListPageTemplate` | Heading and content column for list pages |
 
-## Pages — `src/pages/` (2)
+## Pages — `src/pages/` (3)
 
 Presentational; own only view-local state, receive data/handlers as props.
 
 | Page | Rendered by | Responsibility |
 |---|---|---|
-| `MainPage` | `routes/index.tsx` | Search (debounced), preferences dialog + cookie persistence, suggestion navigation, results/skeleton/empty states |
+| `MainPage` | `routes/index.tsx` | Search (debounced), preferences dialog + cookie persistence, results/skeleton/empty states |
 | `TitlePage` | `routes/title/$type/$id.tsx` | Backdrop hero, expandable overview (clamp via `ResizeObserver`), IMDb/genre/director/cast panel, provider tile grid + skeletons + empty state |
+| `TonightPage` | `routes/tonight.tsx` | Picker filters, three suggested titles, "Show me 3 more", empty and error states |
 
 ## Supporting modules
 
@@ -71,6 +77,8 @@ Presentational; own only view-local state, receive data/handlers as props.
 | `src/helpers/convertType.ts` | `"movie"→"Movie"`, `"tv"→"TV Series"` label mapping |
 | `src/helpers/getImdbUrl.ts` | Build an IMDb title URL from an imdb id |
 | `src/helpers/getProviderUrl.ts` | Map a provider id to its watch/home URL |
+| `src/helpers/tonightFilters.ts` | Picker options and URL search parsing |
+| `src/helpers/titleBatches.ts`, `shuffle.ts` | Show shuffled titles three at a time without repeats |
 | `src/utils/cookies.ts` | Read `region` / `providers` cookies |
 | `src/bones/registry.ts` + `*.bones.json` | boneyard-js skeleton shape registration for `TitleItem` and `SourceItem` |
 | `src/mocks/*` | MSW worker + fixtures (dev only) |
