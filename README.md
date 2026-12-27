@@ -36,7 +36,8 @@ Live: https://missingcurlybracket.github.io/play-port/
 
 ### Backend (`functions/`)
 
-- AWS Lambda functions defined in `serverless.yml`, bundled with esbuild
+- AWS Lambda functions behind an HTTP API, defined with AWS CDK in `infra/`
+  and bundled with esbuild. Routes live in `functions/routes.ts`
 - `functions/handler.ts` exports every handler — all of them proxy TMDB API v3
   (title-detail endpoints also enrich with IMDb data from OMDb)
 - Endpoints: `/search`, `/movie/{movieId}/providers`, `/tv/{seriesId}/providers`,
@@ -51,10 +52,10 @@ npm install
 npm run dev
 ```
 
-For the backend locally:
+For the backend locally (reads the tokens from `.env`, serves on port 3000):
 
 ```bash
-npx serverless offline
+npm run dev:api
 ```
 
 ### Environment variables
@@ -78,7 +79,9 @@ npx serverless offline
 | Run tests        | `npm run test`                        |
 | Tests with UI    | `npm run test:ui`                     |
 | Single test file | `npx vitest run path/to/file.test.ts` |
-| Local backend    | `npx serverless offline`              |
+| Local backend    | `npm run dev:api`                     |
+| Preview API diff | `npm run cdk -- diff`                 |
+| Deploy API       | `npm run cdk -- deploy`               |
 | Capture bones    | `npm run capture-bones`               |
 | Deploy frontend  | `npm run deploy`                      |
 
@@ -88,7 +91,7 @@ npx serverless offline
 src/          React SPA (routes, components, api clients, mocks)
 functions/    AWS Lambda handlers (TMDB proxy)
 public/       Static assets + MSW service worker
-serverless.yml  Serverless Framework config for the backend
+infra/        AWS CDK stack for the backend
 ```
 
 ## Deployment
@@ -98,7 +101,8 @@ Every push to `master` deploys both parts through GitHub Actions
 
 - **Frontend** → GitHub Pages via `npm run deploy` (publishes `dist/` with
   `gh-pages`).
-- **Backend** → `npx serverless deploy` to AWS (`eu-central-1`).
+- **Backend** → `npm run cdk -- deploy` to AWS (`eu-central-1`), using the `default`
+  AWS profile. The stack is pinned to one AWS account, so other accounts are refused.
 
 ## Code style
 

@@ -10,7 +10,7 @@ All endpoints are `GET`. Error responses use `{ "error": <string> }`. Handlers
 return `400` for missing required params, propagate the upstream status on a
 non-OK TMDB response, and return `500 { "error": "Internal server error" }` on an
 unexpected exception. Exception: `/popular/*` returns `500` for any upstream
-failure of the popular list. Source: `functions/handler.ts`; routes: `serverless.yml`.
+failure of the popular list. Source: `functions/handler.ts`; routes: `functions/routes.ts`.
 
 ---
 

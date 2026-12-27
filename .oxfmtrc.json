@@ -9,7 +9,7 @@
   "ignorePatterns": [
     "dist",
     "public",
-    ".serverless",
+    "cdk.out",
     "src/routeTree.gen.ts",
     "src/bones",
     "package-lock.json",

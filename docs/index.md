@@ -14,7 +14,7 @@ and enriched with IMDb metadata from [OMDb](https://www.omdbapi.com/).
 
 The repository holds one npm package that builds two independently deployed
 artifacts: a React single-page app (GitHub Pages) and a set of AWS Lambda
-functions (Serverless Framework).
+functions (AWS CDK).
 
 ## Project Structure
 
@@ -31,7 +31,7 @@ This project consists of 2 parts:
 
 - **Type:** backend (serverless functions)
 - **Location:** `functions/`
-- **Tech Stack:** AWS Lambda (Node.js 24), Serverless Framework 4, esbuild, TypeScript
+- **Tech Stack:** AWS Lambda (Node.js 24), AWS CDK, esbuild, TypeScript
 - **Entry Point:** `functions/handler.ts`
 
 ## Cross-Part Integration
@@ -84,7 +84,7 @@ serves fixtures instead of hitting the backend. See
 ### Shared / Operational Documentation
 
 - [Development Guide](./development-guide.md) - Local setup and development workflow (both parts)
-- [Deployment Guide](./deployment-guide.md) - GitHub Pages + Serverless deploy via GitHub Actions
+- [Deployment Guide](./deployment-guide.md) - GitHub Pages + AWS CDK deploy via GitHub Actions
 
 ### Planned Features
 
@@ -120,7 +120,7 @@ npm run dev        # Vite dev server; MSW mocks the backend automatically
 
 ```bash
 npm install
-npx serverless offline   # runs the Lambda handlers locally
+npm run dev:api   # runs the Lambda handlers locally
 ```
 
 ## For AI-Assisted Development

@@ -7,8 +7,8 @@
 ## Executive Summary
 
 The backend is a set of stateless AWS Lambda functions (Node.js 24) fronted by an
-API Gateway HTTP API, defined and deployed with the Serverless Framework
-(`serverless.yml`) to `eu-central-1`. Every function is a thin proxy over
+API Gateway HTTP API, defined and deployed with AWS CDK
+(`infra/`) to `eu-central-1`. Every function is a thin proxy over
 [TMDB](https://www.themoviedb.org/) API v3; the title-detail functions also call
 [OMDb](https://www.omdbapi.com/) to enrich a title with IMDb rating, genre,
 director, and cast. The layer exists to (1) keep API tokens server-side and (2)
@@ -20,19 +20,19 @@ no database and no shared runtime state.
 | Category | Technology | Version | Justification |
 |---|---|---|---|
 | Runtime | Node.js | 24.x | Native `fetch`; modern LTS on Lambda |
-| Framework | Serverless Framework | 4.33 | Declarative functions + deploy |
+| Infrastructure | AWS CDK | 2 | Typed stack definition + deploy |
 | Compute | AWS Lambda | — | Pay-per-request, zero idle cost |
 | Gateway | API Gateway HTTP API | — | `httpApi` events, all `GET` |
-| Bundler | esbuild | 0.27 | Fast bundle (`bundle: true`, target node20, sourcemaps) |
+| Bundler | esbuild | 0.27 | Fast bundle (`bundle: true`, via `NodejsFunction`, sourcemaps) |
 | Language | TypeScript | ~5.9 | Typed upstream contracts |
-| Local dev | serverless-offline | 14.5 | Emulate the HTTP API locally |
-| Region | eu-central-1 | — | Configured in `serverless.yml` |
+| Local dev | `functions/localServer.ts` | — | Serve the same routes and handlers locally |
+| Region | eu-central-1 | — | Configured in `infra/app.ts` |
 
 ## Architecture Pattern
 
 **Stateless function-per-endpoint proxy.** Each handler is an isolated
 `async (event: APIGatewayProxyEvent) => { statusCode, headers, body }`. There is
-no router, middleware stack, or shared server object — `serverless.yml` maps each
+no router, middleware stack, or shared server object — `functions/routes.ts` maps each
 HTTP route to one exported function in `functions/handler.ts`.
 
 Common per-handler shape:
@@ -97,28 +97,29 @@ provider IDs) is owned by the client (cookies) and passed in as query params.
 
 ## Development Workflow
 
-`npx serverless offline` runs the HTTP API locally. Requires
-`TMDB_READ_ACCESS_TOKEN` (and optionally `OMDB_API_KEY`) in the environment. See
+`npm run dev:api` runs the HTTP API locally on port 3000. Requires
+`TMDB_READ_ACCESS_TOKEN` (and optionally `OMDB_API_KEY`) in `.env`. See
 [development-guide.md](./development-guide.md).
 
 ## Deployment Architecture
 
-`npx serverless deploy` (run in CI on push to `master`) provisions/updates the
+`npx cdk deploy` (run in CI on push to `master`) provisions/updates the
 Lambda functions + HTTP API in `eu-central-1`. Env vars come from GitHub Actions
 secrets. See [deployment-guide.md](./deployment-guide.md).
 
 ## Testing Strategy
 
-No backend-side tests currently. Handlers are pure `event → response` functions,
+`functions/localServer.test.ts` covers the local server. The Lambda handlers have no tests
+yet. They are pure `event → response` functions,
 so they are straightforward to unit test by stubbing `fetch`. The frontend's MSW
 handlers mirror these contracts for integration-level confidence.
 
 ## Notable Constraints & Gotchas
 
-- **Env-var declaration:** `serverless.yml` injects `TMDB_READ_ACCESS_TOKEN` and
+- **Env-var declaration:** `infra/app.ts` injects `TMDB_READ_ACCESS_TOKEN` and
   `OMDB_API_KEY`; the inline `process` typing in `handler.ts` only declares
   `TMDB_READ_ACCESS_TOKEN` but reads `OMDB_API_KEY` via the index signature.
 - **CORS is wide open** (`*`) — acceptable for a public read-only proxy; revisit if
   auth or write endpoints are ever added.
 - **Adding an endpoint = two edits:** export a handler in `handler.ts` **and** add
-  the function + `httpApi` event in `serverless.yml` (plus an MSW mock for dev).
+  its route in `functions/routes.ts` (plus an MSW mock for dev).

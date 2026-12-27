@@ -26,8 +26,8 @@ npm install
 
 `.env` and `.env.*` are gitignored. For the SPA, create `.env` with
 `VITE_API_BASE_URL=...` (or rely on MSW in dev — see below). For the backend,
-export `TMDB_READ_ACCESS_TOKEN` (and optionally `OMDB_API_KEY`) in your shell or a
-local env file before running `serverless offline`.
+add `TMDB_READ_ACCESS_TOKEN` (and optionally `OMDB_API_KEY`) to `.env` before running
+`npm run dev:api`.
 
 ## Running locally
 
@@ -45,12 +45,11 @@ skeleton loaders are visible.
 ### Backend API (real TMDB) locally
 
 ```bash
-export TMDB_READ_ACCESS_TOKEN=...   # and optionally OMDB_API_KEY
-npx serverless offline
+npm run dev:api   # reads .env, serves on http://localhost:3000
 ```
 
 Runs the Lambda handlers behind a local HTTP API. To point the SPA at it instead
-of MSW, set `VITE_API_BASE_URL` to the offline URL — note MSW still intercepts in
+of MSW, set `VITE_API_BASE_URL` to `http://localhost:3000` — note MSW still intercepts in
 dev, so to test against the real backend either run a production-style build or
 temporarily disable the MSW startup in `src/main.tsx`.
 
@@ -67,7 +66,8 @@ temporarily disable the MSW startup in `src/main.tsx`.
 | Run tests | `npm run test` |
 | Tests (UI) | `npm run test:ui` |
 | Single test file | `npx vitest run path/to/file.test.ts` |
-| Local backend | `npx serverless offline` |
+| Local backend | `npm run dev:api` |
+| Preview / deploy API | `npm run cdk -- diff` / `npm run cdk -- deploy` |
 | Capture skeleton bones | `npm run capture-bones` |
 | Deploy frontend (manual) | `npm run deploy` |
 
@@ -93,8 +93,8 @@ presentational pages (`MainPage`/`TitlePage` via props), and backend handlers
 - **New network call?** Add/extend a `src/api/*` client (don't inline `fetch`), and
   if it's a new client, instantiate it in `main.tsx` and add it to the router
   context type in `__root.tsx`.
-- **New backend endpoint?** Export a handler in `functions/handler.ts`, add the
-  function + `httpApi` event in `serverless.yml`, and add a matching MSW handler in
+- **New backend endpoint?** Export a handler in `functions/handler.ts`, add its
+  route in `functions/routes.ts`, and add a matching MSW handler in
   `src/mocks/handler.ts`. Update `docs/api-contracts-backend.md`.
 - **Skeletons:** capture bone shapes from `/dev/bones` via `npm run capture-bones`
   (which also runs `scripts/remap-bones.mjs`), and register shapes in `src/bones/`.

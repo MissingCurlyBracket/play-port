@@ -16,8 +16,9 @@ dist-ssr
 .env
 .env.*
 
-# Serverless directories and files
-.serverless
+# CDK output
+cdk.out
+cdk-outputs.json
 
 # Editor directories and files
 .vscode/*

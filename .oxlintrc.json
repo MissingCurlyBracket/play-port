@@ -3,7 +3,7 @@
   "plugins": ["typescript", "react"],
   "categories": { "correctness": "error" },
   "env": { "builtin": true, "browser": true, "node": true },
-  "ignorePatterns": ["dist", "public", ".serverless", "src/routeTree.gen.ts"],
+  "ignorePatterns": ["dist", "public", "cdk.out", "src/routeTree.gen.ts"],
   "rules": {
     "no-array-constructor": "error",
     "no-case-declarations": "error",

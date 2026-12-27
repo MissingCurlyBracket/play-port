@@ -54,7 +54,7 @@ _Technical requirements from the Architecture Spine that shape the stories. play
 - AR7 (AD-9): A shared flatrate-only availability predicate factored out of `getMovieProviders`/`getTvProviders`; it must **not** reuse `isTitleAvailable` (which also counts rent/buy and would violate FR15).
 - AR8 (AD-8): New client storage — a per-device `localStorage` My List abstraction, plus an `email` cookie added to `src/utils/cookies.ts`.
 - AR9: New dependencies — `@aws-sdk/client-dynamodb`, `@aws-sdk/lib-dynamodb`, `@aws-sdk/client-sesv2`, and Node built-in `crypto` (HMAC).
-- AR10 (AD-2, AD-6): The additive rule — every endpoint change requires four coordinated edits (handler export in `functions/handler.ts` + function block in `serverless.yml` + MSW mock in `src/mocks/handler.ts` + method on the matching `src/api/*` client), with request/response DTOs hand-duplicated across the three surfaces.
+- AR10 (AD-2, AD-6): The additive rule — every endpoint change requires four coordinated edits (handler export in `functions/handler.ts` + route in `functions/routes.ts` + MSW mock in `src/mocks/handler.ts` + method on the matching `src/api/*` client), with request/response DTOs hand-duplicated across the three surfaces.
 
 ### UX Design Requirements
 
@@ -181,9 +181,9 @@ So that I don't have to keep re-checking whether it has landed.
 
 **Given** the notifications feature is provisioned
 **When** the backend is deployed
-**Then** a single DynamoDB `notifications` table (PK `email`, SK `"<media_type>#<id>"`) is declared in `serverless.yml` with the write-handler IAM role scoped to only that table
+**Then** a single DynamoDB `notifications` table (PK `email`, SK `"<media_type>#<id>"`) is declared in `infra/ApiStack.ts` with the write-handler IAM role scoped to only that table
 **And** `POST /notifications` is POST-only, unauthenticated, API-Gateway rate-limited, returns the standard error shape (400 missing param / upstream passthrough / 500) with the shared CORS `headers`
-**And** the endpoint is added via the four co-edits — handler in `functions/handler.ts`, block in `serverless.yml`, MSW mock in `src/mocks/handler.ts`, and `NotificationApi.createNotification` — with the write DTO hand-duplicated across all three surfaces.
+**And** the endpoint is added via the four co-edits — handler in `functions/handler.ts`, route in `functions/routes.ts`, MSW mock in `src/mocks/handler.ts`, and `NotificationApi.createNotification` — with the write DTO hand-duplicated across all three surfaces.
 
 ### Story 2.2: Remove & unsubscribe (endpoints, SPA routes, in-app cancel)
 
@@ -220,7 +220,7 @@ So that I stay in control of my data.
 
 **Given** each new write endpoint in this story
 **When** it is added
-**Then** the four co-edits are present (handler + `serverless.yml` block + MSW mock + `NotificationApi` method) with the request DTO hand-duplicated
+**Then** the four co-edits are present (handler + route + MSW mock + `NotificationApi` method) with the request DTO hand-duplicated
 **And** each endpoint's IAM role grants delete on the `notifications` table only.
 
 ### Story 2.3: Weekly recheck job + single "now available" email
@@ -233,7 +233,7 @@ So that I can watch it without ever re-checking.
 
 **Given** the notifications feature is deployed
 **When** the single ~weekly EventBridge schedule fires
-**Then** one `weeklyRecheck` job Lambda (declared in `serverless.yml`) runs
+**Then** one `weeklyRecheck` job Lambda (declared in `infra/ApiStack.ts`) runs
 **And** its IAM role is scoped to Scan/Update the `notifications` table plus `ses:SendEmail` only.
 
 **Given** pending notification entries exist

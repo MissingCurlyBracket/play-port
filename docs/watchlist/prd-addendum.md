@@ -7,7 +7,7 @@ This is capability-adjacent depth captured for the **architecture phase**. It is
 1. **Server-side persistence** — a store for notification entries (`email`, `media_type`+`id`, `title name`, `region`, `provider IDs`, `saved-at`, `status`). Must be queryable for the weekly batch. Candidate: DynamoDB (fits Lambda + eu-central-1, cheap at hobby scale). No datastore or IAM for one exists yet.
 2. **Scheduled background job** — a ~weekly trigger (candidate: EventBridge/CloudWatch cron) invoking a Lambda that re-checks pending entries. No `schedule` events, cron, queue, or event bus exist today.
 3. **Email sender** — candidate: AWS SES (verified sender domain; SPF/DKIM/DMARC for deliverability; note SES sandbox limits initially). Unsubscribe/remove links via signed stateless tokens or entry IDs. No SES/SNS or notification integration exists today.
-4. **Write endpoints** — every current endpoint is a read-only `GET` proxy. This feature needs writes: create/save entry, remove entry, unsubscribe/confirm. New handler exports in `functions/handler.ts` + `serverless.yml` entries + MSW mocks in `src/mocks/handler.ts`.
+4. **Write endpoints** — every current endpoint is a read-only `GET` proxy. This feature needs writes: create/save entry, remove entry, unsubscribe/confirm. New handler exports in `functions/handler.ts` + `infra/ApiStack.ts` entries + MSW mocks in `src/mocks/handler.ts`.
 
 ## Reuse (already in the codebase)
 
