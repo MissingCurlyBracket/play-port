@@ -29,21 +29,20 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build
-        run: npm run build
-        env:
-          VITE_API_BASE_URL: ${{ secrets.API_BASE_URL }}
+      - name: Type check
+        run: npm run typecheck
 
-      - name: Deploy Serverless
-        run: npx serverless deploy
+      - name: Deploy API
+        run: |
+          npx cdk deploy --require-approval never --outputs-file cdk-outputs.json
+          api_url=$(jq -er '."play-port-api".ApiUrl' cdk-outputs.json)
+          echo "VITE_API_BASE_URL=$api_url" >> "$GITHUB_ENV"
         env:
-          SERVERLESS_ACCESS_KEY: ${{ secrets.SERVERLESS_ACCESS_KEY }}
+          AWS_REGION: eu-central-1
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           TMDB_READ_ACCESS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN }}
           OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
 
-      - name: Deploy GitHub Pages
+      - name: Build and deploy GitHub Pages
         run: npm run deploy
-        env:
-          VITE_API_BASE_URL: ${{ secrets.API_BASE_URL }}

@@ -42,7 +42,7 @@ This project consists of 2 distinct parts:
 - **Type:** backend
 - **Location:** `functions/`
 - **Purpose:** Stateless HTTP proxy in front of TMDB (+ OMDb), hiding API tokens and reshaping responses.
-- **Tech Stack:** AWS Lambda (Node.js 24.x), Serverless Framework 4, HTTP API (API Gateway), esbuild
+- **Tech Stack:** AWS Lambda (Node.js 24.x), AWS CDK, HTTP API (API Gateway), esbuild
 
 ### How Parts Integrate
 
@@ -78,11 +78,11 @@ on the client and forwarded as query-string parameters. See
 |---|---|---|---|
 | Language | TypeScript | ~5.9 | Compiled per `functions/tsconfig.json` |
 | Runtime | Node.js | 24.x | AWS Lambda |
-| Framework | Serverless Framework | 4.33 | `serverless.yml` |
-| Local dev | serverless-offline | 14.5 | `npx serverless offline` |
-| Bundler | esbuild | 0.27 | `bundle: true`, target node20, sourcemaps |
+| Infrastructure | AWS CDK | 2 | `infra/` |
+| Local dev | `functions/localServer.ts` | — | `npm run dev:api` |
+| Bundler | esbuild | 0.27 | `bundle: true`, via `NodejsFunction`, sourcemaps |
 | HTTP | API Gateway HTTP API | — | `httpApi` events, all `GET` |
-| Region | AWS eu-central-1 | — | Set in `serverless.yml` |
+| Region | AWS eu-central-1 | — | Set in `infra/app.ts` |
 | Data types | @types/aws-lambda | 8.10 | `APIGatewayProxyEvent` typings |
 
 ## Key Features
@@ -113,7 +113,7 @@ enables IMDb enrichment.
 ### Getting Started
 
 `npm install`, then `npm run dev` for the SPA (mocked backend), or
-`npx serverless offline` to run the real Lambda handlers locally. See the
+`npm run dev:api` to run the real Lambda handlers locally. See the
 [development guide](./development-guide.md).
 
 ### Key Commands
@@ -123,11 +123,12 @@ enables IMDb enrichment.
 - **Build:** `npm run build`
 - **Test:** `npm run test`
 - **Lint / Typecheck:** `npm run lint` / `npm run typecheck`
-- **Local backend:** `npx serverless offline`
+- **Local backend:** `npm run dev:api`
 
 ## Repository Structure
 
 Single npm package. `src/` is the SPA, `functions/` is the Lambda API,
+`infra/` is its AWS CDK stack,
 `scripts/` holds a boneyard remap helper, `public/` holds static assets + the
 MSW service worker, and `docs/` (this folder) holds project documentation.
 The whole thing is deployed by a single GitHub Actions workflow on push to

@@ -1,21 +1,21 @@
 # Deployment Guide
 
 **Date:** 2026-07-05
-**Targets:** GitHub Pages (frontend SPA) + AWS Lambda via Serverless Framework (backend).
+**Targets:** GitHub Pages (frontend SPA) + AWS Lambda via AWS CDK (backend).
 
 ## Overview
 
 Both parts deploy from a **single GitHub Actions workflow**
 (`.github/workflows/main.yml`) that runs on every push to `master` (and via
-`workflow_dispatch`). The job builds the SPA, deploys the Serverless backend, then
-publishes the SPA to GitHub Pages.
+`workflow_dispatch`). The job deploys the backend, builds the SPA with
+the deployed API URL, then publishes it to GitHub Pages.
 
 ```
 push to master ──▶ GitHub Actions (ubuntu-latest, Node 24)
                       ├─ npm install
-                      ├─ npm run build            (VITE_API_BASE_URL from secret)
-                      ├─ npx serverless deploy     (AWS + TMDB/OMDb secrets)  ──▶ AWS Lambda (eu-central-1)
-                      └─ npm run deploy            (gh-pages)                 ──▶ GitHub Pages
+                      ├─ npm run typecheck
+                      ├─ npx cdk deploy            (AWS + TMDB/OMDb secrets)     ──▶ AWS Lambda (eu-central-1)
+                      └─ npm run deploy            (API URL from the CDK output) ──▶ GitHub Pages
 ```
 
 Live site: `https://missingcurlybracket.github.io/play-port/`.
@@ -28,10 +28,11 @@ Steps, in order:
 2. **Setup Node** 24 (`actions/setup-node@v5`).
 3. **Configure git** as `github-actions[bot]` (needed for the `gh-pages` push).
 4. **Install** — `npm install`.
-5. **Build** — `npm run build`, with `VITE_API_BASE_URL` from `secrets.API_BASE_URL`.
-6. **Deploy Serverless** — `npx serverless deploy` with AWS + TMDB/OMDb secrets.
-7. **Deploy GitHub Pages** — `npm run deploy` (publishes `dist/` via `gh-pages`),
-   again with `VITE_API_BASE_URL`.
+5. **Type check** — `npm run typecheck`.
+6. **Deploy API** — `npx cdk deploy` with AWS + TMDB/OMDb secrets. Its `ApiUrl` output
+   becomes `VITE_API_BASE_URL` for the next step.
+7. **Build and deploy GitHub Pages** — `npm run deploy` (builds, then publishes `dist/`
+   via `gh-pages`).
 
 `permissions: contents: write` is granted so the Pages branch can be pushed.
 
@@ -39,12 +40,10 @@ Steps, in order:
 
 | Secret | Used by | Purpose |
 |---|---|---|
-| `API_BASE_URL` | build + pages deploy | Injected as `VITE_API_BASE_URL` |
-| `SERVERLESS_ACCESS_KEY` | serverless deploy | Serverless Framework auth |
-| `AWS_ACCESS_KEY_ID` | serverless deploy | AWS credentials |
-| `AWS_SECRET_ACCESS_KEY` | serverless deploy | AWS credentials |
-| `TMDB_READ_ACCESS_TOKEN` | serverless deploy | TMDB token → Lambda env |
-| `OMDB_API_KEY` | serverless deploy | OMDb key → Lambda env |
+| `AWS_ACCESS_KEY_ID` | API deploy | AWS credentials |
+| `AWS_SECRET_ACCESS_KEY` | API deploy | AWS credentials |
+| `TMDB_READ_ACCESS_TOKEN` | API deploy | TMDB token → Lambda env |
+| `OMDB_API_KEY` | API deploy | OMDb key → Lambda env |
 | `GITHUB_TOKEN` | checkout + pages | Provided automatically by Actions |
 
 ## Frontend deployment details
@@ -59,31 +58,33 @@ Steps, in order:
 
 ## Backend deployment details
 
-- **Tooling:** Serverless Framework 4 (`serverless.yml`), esbuild bundling.
-- **Provider:** AWS, runtime `nodejs24.x`, region `eu-central-1`.
-- **Command:** `npx serverless deploy` (provisions the HTTP API + 10 Lambda
-  functions). Requires AWS credentials, `SERVERLESS_ACCESS_KEY`, and the TMDB/OMDb
-  env vars in scope.
+- **Tooling:** AWS CDK (`cdk.json`, `infra/`), esbuild bundling.
+- **Provider:** AWS, runtime `nodejs24.x`, region `eu-central-1`, stack `play-port-api`.
+- **Account:** pinned in `infra/app.ts`, so credentials for another account are refused.
+- **Manual deploy:** `npm run cdk -- deploy` (HTTP API + 10 Lambda functions). Uses the
+  `default` AWS profile and reads the TMDB/OMDb tokens from `.env`. Both tokens are
+  required. Run `npm run cdk -- diff` first to preview the changes.
+- **First deploy to a new account:** run `npm run cdk -- bootstrap` once.
+- **Logs:** CloudWatch, kept for one month.
 - **Runtime env vars:** `TMDB_READ_ACCESS_TOKEN`, `OMDB_API_KEY` (from
-  `${env:...}` in `serverless.yml`).
-- **Remove a deployment:** `npx serverless remove` (tears down the stack).
+  `infra/app.ts`).
+- **Remove a deployment:** `npm run cdk -- destroy` (tears down the stack).
 
 ## Environments
 
 There is a single environment (production). Preview/staging environments are not
 configured; changes go live on merge to `master`. The API base URL the frontend
-targets is entirely determined by the `API_BASE_URL` secret at build time.
+targets comes from the `ApiUrl` output of the CDK deploy.
 
 ## Rollback
 
 - **Frontend:** revert the offending commit on `master` (re-triggers the workflow)
   or re-run a prior successful workflow.
-- **Backend:** re-deploy from a previous commit, or use Serverless/AWS mechanisms
-  to roll back the function versions.
+- **Backend:** re-deploy from a previous commit, or revert it on `master`.
 
 ## Operational notes
 
-- The pipeline deploys backend **before** Pages, so a broken `serverless deploy`
+- The pipeline deploys backend **before** Pages, so a broken `cdk deploy`
   fails the run before the new frontend is published.
 - No automated tests currently gate the deploy — consider adding `npm run test` /
   `npm run lint` as pre-deploy steps.

@@ -12,7 +12,7 @@ binds: [FR1, FR2, FR3, FR4, FR5, FR6, FR7, FR8, FR9, FR10, FR11, FR12, FR13, FR1
 sources:
   - 'file:docs/watchlist/prd.md'
   - 'file:docs/watchlist/prd-addendum.md'
-  - 'brownfield code sweep: src/, functions/, serverless.yml, package.json'
+  - 'brownfield code sweep: src/, functions/, infra/ApiStack.ts, package.json'
 companions: []
 ---
 
@@ -32,7 +32,7 @@ Layer → directory map:
 | Molecules / Atoms | `src/components/{molecules,atoms}/` | Presentational; `Base*` MUI wrappers |
 | API clients | `src/api/*.ts` | Sole egress to the Lambda API |
 | Handlers | `functions/handler.ts` | One exported async handler per route |
-| Infra | `serverless.yml` | Functions, table, schedule, IAM, env |
+| Infra | `infra/ApiStack.ts` | Functions, table, schedule, IAM, env |
 
 ## Invariants & Rules
 
@@ -72,7 +72,7 @@ flowchart TD
 ### AD-2 — Additive rule, extended to writes `[ADOPTED]`
 - **Binds:** every endpoint
 - **Prevents:** mock/handler/client drift; a route existing on one side of the boundary but not the other
-- **Rule:** Adding or changing an endpoint requires four coordinated edits in the same change — a handler export in `functions/handler.ts`, a function block in `serverless.yml`, an MSW handler in `src/mocks/handler.ts`, and a method on the matching `src/api/*` client.
+- **Rule:** Adding or changing an endpoint requires four coordinated edits in the same change — a handler export in `functions/handler.ts`, a route in `functions/routes.ts`, an MSW handler in `src/mocks/handler.ts`, and a method on the matching `src/api/*` client.
 
 ### AD-3 — Server-state split `[ADOPTED]`
 - **Binds:** frontend data access
@@ -87,7 +87,7 @@ flowchart TD
 ### AD-5 — Deploy / Infrastructure-as-code `[ADOPTED]`
 - **Binds:** all infrastructure and deploys
 - **Prevents:** click-ops infra, environment drift, out-of-band resources or secrets
-- **Rule:** All backend infrastructure (functions, the DynamoDB table, the EventBridge schedule, IAM, SES env references) is declared in `serverless.yml`; the single GitHub Actions pipeline on push to `master` runs `serverless deploy` (eu-central-1) then `gh-pages`; every secret is supplied from GitHub Actions secrets into the serverless env or Vite build — never committed.
+- **Rule:** All backend infrastructure (functions, the DynamoDB table, the EventBridge schedule, IAM, SES env references) is declared in `infra/ApiStack.ts`; the single GitHub Actions pipeline on push to `master` runs `cdk deploy` (eu-central-1) then `gh-pages`; every secret is supplied from GitHub Actions secrets into the CDK stack env or Vite build — never committed.
 
 ### AD-6 — Hand-duplicated cross-boundary types `[ADOPTED]`
 - **Binds:** the SPA ↔ Lambda contract (reads and writes)
@@ -132,7 +132,7 @@ flowchart TD
 ### AD-14 — Secrets & least-privilege IAM
 - **Binds:** privacy/ops NFRs; all new infra
 - **Prevents:** broad IAM grants; secrets committed or set out-of-band
-- **Rule:** New secrets (SES config, HMAC signing key) are provided only through GitHub Actions secrets into the serverless env, alongside TMDB/OMDB. Each new Lambda's IAM role is scoped to exactly what it needs — write handlers to the single DynamoDB table; the job Lambda to Scan/Update that table plus `ses:SendEmail`. No wildcard-resource grants.
+- **Rule:** New secrets (SES config, HMAC signing key) are provided only through GitHub Actions secrets into the CDK stack env, alongside TMDB/OMDB. Each new Lambda's IAM role is scoped to exactly what it needs — write handlers to the single DynamoDB table; the job Lambda to Scan/Update that table plus `ses:SendEmail`. No wildcard-resource grants.
 
 ### AD-15 — Email-link token contract
 - **Binds:** FR13; the minting side (AD-11) and the verifying endpoints (AD-12/AD-13)
@@ -163,14 +163,14 @@ Pinned; verified current at authoring (2026-07-09). The code owns exact ranges o
 | @mui/material | ^7.3.1 |
 | tailwindcss (dormant — MUI `sx` is the styling convention) | ^4.1.11 |
 | msw | ^2.10.4 |
-| serverless (framework) | ^4.33.0 |
+| AWS CDK | ^2 |
 | Lambda runtime | nodejs24.x |
 | vitest | ^4.1.0 |
 | @aws-sdk/client-dynamodb *(new)* | 3.1082.0 |
 | @aws-sdk/lib-dynamodb *(new)* | 3.1082.0 |
 | @aws-sdk/client-sesv2 *(new)* | 3.1082.0 |
 | Node `crypto` (HMAC, built-in) *(new)* | — (runtime) |
-| AWS EventBridge schedule *(new)* | serverless `schedule` event |
+| AWS EventBridge schedule *(new)* | EventBridge rule in the CDK stack |
 
 ## Structural Seed
 
@@ -198,7 +198,7 @@ flowchart LR
 ```mermaid
 flowchart TB
   secrets["GH Actions secrets:<br/>TMDB, OMDB, SES cfg, HMAC key, AWS creds"] --> gha["GitHub Actions<br/>push to master"]
-  gha -->|serverless deploy| aws
+  gha -->|cdk deploy| aws
   gha -->|gh-pages| pages["GitHub Pages SPA<br/>base /play-port/, hash routing"]
   subgraph aws["AWS eu-central-1"]
     apigw["API Gateway HTTP API"]
@@ -213,7 +213,7 @@ flowchart TB
   end
 ```
 
-Environments: one **prod** (AWS + Pages) and **local** (`serverless offline` + `vite dev`, MSW mocking the API). No staging.
+Environments: one **prod** (AWS + Pages) and **local** (`npm run dev:api` + `vite dev`, MSW mocking the API). No staging.
 
 ### Core-entity model
 
@@ -255,7 +255,7 @@ src/
   # save affordance added to TitlePage + TitleItem
 functions/
   handler.ts            # + createNotification, removeNotification, unsubscribe, weeklyRecheck
-serverless.yml          # + write functions, schedule fn, DynamoDB table, IAM, SES env
+infra/ApiStack.ts       # + write functions, schedule fn, DynamoDB table, IAM, SES env
 src/mocks/handler.ts    # + MSW mocks for the new endpoints
 ```
 

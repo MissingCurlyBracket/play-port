@@ -19,7 +19,8 @@ Play-port is a streaming service locator that helps users find where to watch mo
 | Run tests | `npm run test` |
 | Run tests with UI | `npm run test:ui` |
 | Run single test | `npx vitest run path/to/file.test.ts` |
-| Local backend | `npx serverless offline` |
+| Local backend | `npm run dev:api` (port 3000) |
+| Preview / deploy API | `npm run cdk -- diff` / `npm run cdk -- deploy` |
 | Deploy | `npm run deploy` (GitHub Pages) |
 
 ## Architecture
@@ -36,10 +37,11 @@ Play-port is a streaming service locator that helps users find where to watch mo
 
 ### Backend (`/functions`)
 
-- AWS Lambda functions defined in `serverless.yml`, built with esbuild
+- AWS Lambda functions behind an HTTP API, defined with AWS CDK in `infra/`, built with esbuild
+- Deploys only to the personal AWS account pinned in `infra/app.ts` (`default` AWS profile), never `mypilli`
 - `functions/handler.ts` exports all Lambda handlers that proxy TMDB API v3 (detail endpoints also enrich with IMDb data from OMDb)
 - Endpoints: `/search`, `/movie/{movieId}/providers`, `/tv/{seriesId}/providers`, `/regions`, `/providers`, `/trending`, `/movie/{movieId}`, `/tv/{seriesId}`, `/popular/movie`, `/popular/tv`
-- Adding an endpoint requires both a handler export in `functions/handler.ts` and a function entry in `serverless.yml` (plus a matching MSW mock in `src/mocks/handler.ts`)
+- Adding an endpoint requires both a handler export in `functions/handler.ts` and a route in `functions/routes.ts` (plus a matching MSW mock in `src/mocks/handler.ts`)
 - Runtime: Node.js 24.x, deployed to eu-central-1
 
 ### Environment Variables
