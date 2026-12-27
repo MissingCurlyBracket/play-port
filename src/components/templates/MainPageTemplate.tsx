@@ -116,10 +116,7 @@ export default function MainPageTemplate({
             }}
           >
             {error && (
-              <BaseAlert
-                severity="error"
-                sx={{ mb: 2, width: '100%' }}
-              >
+              <BaseAlert severity="error" sx={{ mb: 2, width: '100%' }}>
                 {error.message}
               </BaseAlert>
             )}

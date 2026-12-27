@@ -7,7 +7,7 @@
 play-port is a single npm package containing two deployable parts: a React SPA
 (`src/`) and an AWS Lambda API (`functions/`). Configuration for both lives at
 the repository root and is shared where possible (root `package.json`,
-`tsconfig.*`, ESLint). Project documentation lives in `docs/`.
+`tsconfig.*`, oxlint, oxfmt). Project documentation lives in `docs/`.
 
 ## Multi-Part Structure
 
@@ -66,7 +66,8 @@ play-port/
 ├── vite.config.ts              # Vite config (base '/play-port/')
 ├── vitest.config.ts            # Vitest config
 ├── tsconfig.json / .app.json / .node.json
-├── eslint.config.js            # ESLint flat config
+├── .oxlintrc.json              # oxlint config
+├── .oxfmtrc.json               # oxfmt config
 ├── CLAUDE.md                   # Claude Code guidance
 ├── README.md
 └── docs/                       # Project documentation (this folder)
@@ -177,7 +178,8 @@ worker and static files.
 - **`vitest.config.ts`**: Test runner (`globals: true`, React plugin; default Node environment).
 - **`tsconfig.json` / `tsconfig.app.json` / `tsconfig.node.json`**: Project-references TS setup for the SPA + tooling.
 - **`functions/tsconfig.json`**: TS config used by esbuild for the backend bundle.
-- **`eslint.config.js`**: ESLint flat config (TS, React, React Hooks, React Refresh).
+- **`.oxlintrc.json`**: oxlint config (TypeScript and React plugins).
+- **`.oxfmtrc.json`**: oxfmt config.
 - **`boneyard.config.json`**: boneyard-js skeleton capture config.
 - **`.github/workflows/main.yml`**: CI/CD deploy pipeline.
 
