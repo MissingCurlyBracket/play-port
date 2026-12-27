@@ -16,8 +16,7 @@ const fixtureTitle: SearchResult = {
     'A long enough description to fill the three-line clamp so boneyard captures the full text rectangle and predicts where the overview will sit while data is loading from the network.',
   release_date: '2013',
   media_type: 'movie',
-  poster_url:
-    'https://image.tmdb.org/t/p/w500/9PFonBhy4cQy7Jz20NpMygczOkv.jpg',
+  poster_url: 'https://image.tmdb.org/t/p/w500/9PFonBhy4cQy7Jz20NpMygczOkv.jpg',
 };
 
 const fixtureProvider = {

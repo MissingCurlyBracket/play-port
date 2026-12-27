@@ -26,10 +26,7 @@ export interface TitleApiInterface {
     region?: string;
     providers?: string;
   }): Promise<Provider[]>;
-  getTitle(params: {
-    type: 'movie' | 'tv';
-    id: number;
-  }): Promise<TitleDetails>;
+  getTitle(params: { type: 'movie' | 'tv'; id: number }): Promise<TitleDetails>;
 }
 
 export default class TitleApi implements TitleApiInterface {

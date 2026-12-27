@@ -78,10 +78,8 @@ build:
     bundle: true
     minify: false
     sourcemap: true
-    exclude: [ 'aws-sdk' ]
+    exclude: ['aws-sdk']
     target: 'node20'
     define: { 'require.resolve': undefined }
     platform: 'node'
     tsconfig: 'functions/tsconfig.json'
-
-

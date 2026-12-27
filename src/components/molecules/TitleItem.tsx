@@ -20,9 +20,7 @@ export default function TitleItem({
   const navigate = useNavigate();
   const overview = useMemo(() => {
     const words = title.overview.split(' ');
-    return (
-      words.slice(0, 40).join(' ') + (words.length > 40 ? '…' : '')
-    );
+    return words.slice(0, 40).join(' ') + (words.length > 40 ? '…' : '');
   }, [title]);
 
   return (
